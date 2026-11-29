@@ -1,4 +1,5 @@
 from datetime import datetime
+from urllib.parse import urlsplit
 from django.utils.translation import gettext as _
 from playwright.sync_api import expect
 
@@ -33,28 +34,57 @@ def scrshot(page, path, full_height=False):
         page.set_viewport_size({"width": w, "height": h})
 
 
-def click_link_in_row(page, text_to_find, i):
-    rows = page.query_selector_all("table tr")
+def open_row(page, text_to_find):
+    # Rows of the shared list component are clickable as a whole and open the record's detail.
+    row = page.locator('table tr.row-link', has_text=text_to_find).first
+    # Click the plain cell holding the text: other cells may hold links/checkboxes that stop the row click.
+    row.locator('td', has_text=text_to_find).first.click()
+    page.wait_for_load_state('load')
 
-    for __, row in enumerate(rows):
-        if text_to_find in row.inner_text():
-            links = row.query_selector_all("a")
-            if len(links) >= i:
-                links[i].click()
-                break
+
+def fill_rich_text(page, field_id, text):
+    # The rich text editor (HugeRTE) is loaded from a CDN. When it is available it replaces the textarea
+    # with an iframe; when it is not (offline runs), the plain textarea stays in place.
+    page.wait_for_load_state('load')
+    if page.evaluate("typeof window.hugerte !== 'undefined'"):
+        page.wait_for_selector(f'#{field_id}_ifr')
+        page.wait_for_timeout(1000)
+        page.frame_locator(f'#{field_id}_ifr').locator('body').fill(text)
+    else:
+        page.fill(f'#{field_id}', text)
+
+
+def row_action(page, text_to_find, action_label):
+    # Secondary row actions live in the row's "more actions" dropdown.
+    row = page.locator('table tr.row-link', has_text=text_to_find).first
+    row.locator('summary.action-menu__arrow').click()
+    with page.expect_navigation():
+        row.locator('a.action-menu__item', has_text=action_label).first.click()
 
 
 def show_menu(page):
+    # On narrow screens the tray nav collapses behind the hamburger button.
     page.wait_for_load_state('load')
-    if page.is_visible('div.menu-toggle'):
-        page.click('.menu-toggle')
+    toggle = page.locator('button.menu-toggle')
+    wrapper = page.locator('.tray-nav-wrapper')
+    if toggle.is_visible() and 'active' not in (wrapper.get_attribute('class') or ''):
+        toggle.click()
+
+
+def click_and_wait_for_link(page, link):
+    # Clicking a link right after another navigation can race with it; wait until the browser lands
+    # on the link's own target instead of on whatever navigation happens to finish first.
+    href = link.get_attribute('href')
+    link.click()
+    target = urlsplit(href)
+    page.wait_for_url(lambda url: (urlsplit(url).path, urlsplit(url).query) == (target.path, target.query))
+    page.wait_for_load_state('load')
 
 
 def menu(page, tray_menu_item, side_menu_item, is_exact):
     show_menu(page)
-    page.locator('ul.menu').get_by_text(tray_menu_item, exact=is_exact).click()
-    show_menu(page)
-    page.locator('ul.side-menu__nav').get_by_text(side_menu_item, exact=is_exact).click()
+    click_and_wait_for_link(page, page.locator('nav.tray-nav').get_by_text(tray_menu_item, exact=is_exact).first)
+    click_and_wait_for_link(page, page.locator('ul.side-menu__nav').get_by_text(side_menu_item, exact=is_exact).first)
 
 
 # Login / Logout
@@ -67,7 +97,10 @@ def login(cls, page, user, password):
     page.fill('[id=login-input]', user)
     page.fill('[id=password-input]', password)
     scrshot(page, get_filename(cls, f'login-{user}'))
-    page.click('id=login-submit')
+    with page.expect_navigation():
+        page.click('id=login-submit')
+    # Let the page's own API calls finish before navigating on, so they don't race with the next request.
+    page.wait_for_load_state('networkidle')
     scrshot(page, get_filename(cls, f'login-{user}'))
 
 
@@ -318,14 +351,18 @@ def fill_users(cls, page):
         page.fill('[id=lpass-input]', e['password'])
         if e['enabled']:
             page.check("input[type='checkbox']#id_is_active")
-        for r in e['roles']:
-            page.check(f'[id="{r}-input"]')
+        if e['roles']:
+            # Groups live in a collapsible multi-select.
+            page.click('details.group-select > summary')
+            for r in e['roles']:
+                page.check(f'details.group-select input[name="{r}"]')
+            page.click('details.group-select > summary')
 
         scrshot(page, get_filename(cls, 'admin-users'), True)
         page.click('id=submit')
         scrshot(page, get_filename(cls, 'admin-users'), True)
         expect(page.locator('#msg-info').get_by_text(_('Saved'))).to_be_visible()
-        page.click('text=' + _('Back to list'))
+        page.locator('nav.breadcrumbs a.breadcrumbs__link').last.click()
 
 
 def fill_board(cls, page):
@@ -361,14 +398,16 @@ def fill_user_units(cls, page):
     ]
     for e in data:
         menu(page, _('Administration'), _('Users'), False)
-        click_link_in_row(page, e['user'], 0)
+        open_row(page, e['user'])
         page.get_by_text(_('Modify units')).click()
         scrshot(page, get_filename(cls, 'admin-user-units'))
-        page.select_option('[id=owner-input]', label=e['unit'])
-        page.click('id=submit')
+        owner_form = page.locator('form.assign-form', has=page.locator('input[name=role][value=owner]'))
+        owner_form.locator('select[name=unit_id]').select_option(label=e['unit'])
+        with page.expect_navigation():
+            owner_form.locator('input[type=submit]').click()
         scrshot(page, get_filename(cls, 'admin-user-units'))
-        expect(page.locator('.main-content').get_by_text(e['user'])).to_be_visible()
-        expect(page.locator('.main-content').get_by_text(e['description'])).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['user']).first).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['description']).first).to_be_visible()
 
 
 def show_about(cls, page):
@@ -425,7 +464,7 @@ def create_articles(cls, page):
             'menu': 'Vývěska',
             'comments': False,
             'publish': True,
-            'visible': ['Vlastník-input'],
+            'visible': ['Vlastník'],
             'attachments': [],
         },
     ]
@@ -435,15 +474,8 @@ def create_articles(cls, page):
         page.click('text=' + _('Create new article'))
         page.fill('[id=id_header]', e['header'])
 
-        page.wait_for_selector('#id_perex_ifr')
-        page.wait_for_timeout(1000)
-        locator = page.frame_locator('#id_perex_ifr')
-        locator.locator('body').fill(e['perex'])
-
-        page.wait_for_selector('#id_body_ifr')
-        page.wait_for_timeout(1000)
-        locator = page.frame_locator('#id_body_ifr')
-        locator.locator('body').fill(e['body'])
+        fill_rich_text(page, 'id_perex', e['perex'])
+        fill_rich_text(page, 'id_body', e['body'])
 
         page.select_option('[id=id_menu]', label=e['menu'])
         if e['comments']:
@@ -451,7 +483,13 @@ def create_articles(cls, page):
         if e['publish']:
             page.check('[id=id_published]')
         for vis in e['visible']:
-            page.check(f'[id={vis}]')
+            if vis.startswith('id_'):
+                page.check(f'[id={vis}]')
+            else:
+                # Groups are picked in a dropdown with one checkbox per group.
+                page.click('details.dropdown-select > summary')
+                page.check(f'details.dropdown-select input[name=visible_for_groups][value="{vis}"]')
+                page.click('details.dropdown-select > summary')
         scrshot(page, get_filename(cls, 'redaction-article'), True)
         page.click('id=submit')
         scrshot(page, get_filename(cls, 'redaction-article'), True)
@@ -465,7 +503,7 @@ def create_articles(cls, page):
 
         if e['comments']:
             menu(page, _('Redaction'), _('Articles'), True)
-            click_link_in_row(page, e['header'], 0)
+            open_row(page, e['header'])
             expect(page.locator('.article-detail').get_by_text(_('Stop watching discussion'))).to_be_visible()
 
 
@@ -478,12 +516,13 @@ def search_for_article_in_redaction(cls, page):
     ]
     for e in data:
         menu(page, _('Redaction'), _('Articles'), True)
-        show_menu(page)
-        page.fill('[id=search-input]', e['search'])
+        # The search box sits in the top bar; on narrow screens it is hidden while the menu is open.
+        page.fill('input.tray-search__input', e['search'])
         scrshot(page, get_filename(cls, 'redaction-article-search'))
-        page.click('id=search-submit')
+        with page.expect_navigation():
+            page.click('button.tray-search__btn')
         scrshot(page, get_filename(cls, 'redaction-article-search'))
-        expect(page.locator('.main-content').get_by_text(e['article'])).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['article']).first).to_be_visible()
 
 
 def create_news(cls, page):
@@ -594,12 +633,13 @@ def search_for_article(cls, page):
     ]
     for e in data:
         menu(page, _('Articles'), _('All articles'), True)
-        show_menu(page)
-        page.fill('[id=search-input]', e['search'])
+        # The search box sits in the top bar; on narrow screens it is hidden while the menu is open.
+        page.fill('input.tray-search__input', e['search'])
         scrshot(page, get_filename(cls, 'article-search'))
-        page.click('id=search-submit')
+        with page.expect_navigation():
+            page.click('button.tray-search__btn')
         scrshot(page, get_filename(cls, 'article-search'), True)
-        expect(page.locator('.main-content').get_by_text(e['article'])).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['article']).first).to_be_visible()
         page.click('text=' + e['article'])
         scrshot(page, get_filename(cls, 'article-search'), True)
 
@@ -618,7 +658,7 @@ def create_comments(cls, page):
         scrshot(page, get_filename(cls, 'redaction-article-comment'))
         page.click('id=submit')
         scrshot(page, get_filename(cls, 'redaction-article-comment'))
-        expect(page.locator('.main-content').get_by_text(e['comment'])).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['comment']).first).to_be_visible()
 
 
 def vote_survey(cls, page):
@@ -641,27 +681,28 @@ def vote_survey(cls, page):
         menu(page, _('Articles'), _('All articles'), True)
         scrshot(page, get_filename(cls, 'survey-vote-' + e['user']), True)
         page.locator('.survey_box').get_by_text(e['vote'], exact=True).click()
-        page.click('id=survey-submit')
+        page.locator('.survey_box input[type=submit]').click()
         scrshot(page, get_filename(cls, 'survey-vote-' + e['user']), True)
-        expect(page.locator('.survey_box').locator('#survey-submit')).not_to_be_visible()
+        expect(page.locator('.survey_box input[type=submit]')).not_to_be_visible()
         logout(cls, page)
 
 
 def show_survey_results(cls, page):
     menu(page, _('Redaction'), _('Surveys'), True)
     scrshot(page, get_filename(cls, 'survey-results'))
-    click_link_in_row(page, 'Jste spokojeni s novou úklidovou firmou?', 1)
+    row_action(page, 'Jste spokojeni s novou úklidovou firmou?', _('Results'))
     scrshot(page, get_filename(cls, 'survey-results'), True)
 
 
 def show_article_with_login_redirect(cls, page, user, password, path, cls_loc, text):
     go_to_page(cls, page, path)
     scrshot(page, get_filename(cls, 'show-article-with-login-redirect'))
-    expect(page.locator('.main-content').get_by_text(_('Sign in to your account'))).to_be_visible()
+    expect(page.get_by_role('heading', name=_('Sign in to your account'))).to_be_visible()
     page.fill('[id=username-input]', user)
     page.fill('[id=pwd-input]', password)
     scrshot(page, get_filename(cls, 'show-article-with-login-redirect'))
-    page.click('id=sign-in')
+    with page.expect_navigation():
+        page.click('id=sign-in')
     scrshot(page, get_filename(cls, 'show-article-with-login-redirect'))
     expect(page.locator(cls_loc).get_by_text(text)).to_be_visible()
     go_to_page(cls, page, '/')
@@ -731,8 +772,8 @@ def create_faults(cls, page):
         page.click('id=submit')
         scrshot(page, get_filename(cls, 'faults'), True)
         expect(page.locator('#msg-info').get_by_text(_('Saved'))).to_be_visible()
-        expect(page.locator('.main-content').get_by_text(e['subject'])).to_be_visible()
-        expect(page.locator('.main-content').get_by_text(_('Stop watching ticket'))).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(e['subject']).first).to_be_visible()
+        expect(page.locator('.main-content').get_by_text(_('Stop watching ticket')).first).to_be_visible()
 
         for f in e['attachments']:
             page.fill('[id=id_description]', f)
@@ -743,39 +784,41 @@ def create_faults(cls, page):
 
 def create_fault_comment(cls, page, subject, comment):
     menu(page, _('Fault reporting'), _('Open'), False)
-    click_link_in_row(page, subject, 0)
-    page.fill('[id=id_body]', comment)
+    open_row(page, subject)
+    comment_form = page.locator('form[action*="fault_comment_save"]')
+    comment_form.locator('textarea[name=body]').fill(comment)
     scrshot(page, get_filename(cls, 'fault-comment'))
-    page.click('id=submit')
+    with page.expect_navigation():
+        comment_form.locator('input[type=submit]').click()
     scrshot(page, get_filename(cls, 'fault-comment'))
-    expect(page.locator('.main-content').get_by_text(comment)).to_be_visible()
+    expect(page.locator('.main-content').get_by_text(comment).first).to_be_visible()
 
 
 def take_fault_ticket(cls, page, subject):
     menu(page, _('Fault reporting'), _('Open'), False)
-    click_link_in_row(page, subject, 0)
+    open_row(page, subject)
     scrshot(page, get_filename(cls, 'take-ticket'))
     page.click('text=' + _('Take ticket'))
     scrshot(page, get_filename(cls, 'take-ticket'))
-    expect(page.locator('.main-content').get_by_text(_('Close ticket'))).to_be_visible()
+    expect(page.locator('.main-content').get_by_text(_('Close ticket')).first).to_be_visible()
 
 
 def close_fault_ticket(cls, page, subject):
     menu(page, _('Fault reporting'), _('Open'), False)
-    click_link_in_row(page, subject, 0)
+    open_row(page, subject)
     scrshot(page, get_filename(cls, 'close-ticket'))
     page.click('text=' + _('Close ticket'))
     scrshot(page, get_filename(cls, 'close-ticket'))
-    expect(page.locator('.main-content').get_by_text(_('Close ticket'))).not_to_be_visible()
+    expect(page.locator('.main-content').get_by_text(_('Close ticket')).first).not_to_be_visible()
 
 
 def view_fault_log(cls, page, subject, menu_entry):
     menu(page, _('Fault reporting'), _(menu_entry) + ' (1)', True)
-    click_link_in_row(page, subject, 0)
+    open_row(page, subject)
     scrshot(page, get_filename(cls, 'view-log'))
     page.click('text=' + _('View log'))
     scrshot(page, get_filename(cls, 'view-log'))
-    expect(page.locator('.main-content').get_by_text(_(subject))).to_be_visible()
+    expect(page.locator('.main-content').get_by_text(_(subject)).first).to_be_visible()
 
 
 # Adverts

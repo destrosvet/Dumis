@@ -190,9 +190,7 @@ class Command(BaseCommand):
 
         # Demonstrate tenants: the first flat is rented out by its owner
         rented_flat = BuildingUnit.objects.get(registration_id='1234/1')
-        BuildingUnitUser.objects.create(
-            building_unit=rented_flat, user=owners[5], role=BuildingUnitUser.ROLE_TENANT
-        )
+        BuildingUnitUser.objects.create(building_unit=rented_flat, user=owners[5], role=BuildingUnitUser.ROLE_TENANT)
 
     def _create_board(self, company, owners):
         admin = User.objects.get(username='admin')
@@ -211,7 +209,8 @@ class Command(BaseCommand):
                 'Odstávka vody 15. 7. 2026',
                 'Ve dnech 15. 7. 2026 od 8:00 do 14:00 proběhne plánovaná odstávka vody kvůli opravě stoupačky.',
                 'Vážení vlastníci,\n\ndne 15. 7. 2026 bude v celém domě přerušena dodávka vody z důvodu opravy '
-                'stoupačky ve vchodu A. Odstávka potrvá přibližně od 8:00 do 14:00.\n\nDěkujeme za pochopení.\nVýbor SVJ',
+                'stoupačky ve vchodu A. Odstávka potrvá přibližně od 8:00 do 14:00.\n\n'
+                'Děkujeme za pochopení.\nVýbor SVJ',
                 True,
             ),
             (
@@ -252,7 +251,8 @@ class Command(BaseCommand):
                 'Zápis z pravidelného jarního shromáždění vlastníků jednotek.',
                 'Shromáždění schválilo roční vyúčtování za rok 2025 a rozpočet na rok 2026. Dále byla '
                 'projednána oprava fasády plánovaná na podzim 2026.\n\n'
-                f'<img class="article-img" src="{placeholder_image("Shromáždění vlastníků")}" alt="Shromáždění vlastníků">',
+                f'<img class="article-img" src="{placeholder_image("Shromáždění vlastníků")}" '
+                'alt="Shromáždění vlastníků">',
                 True,
             ),
         ]
@@ -303,7 +303,9 @@ class Command(BaseCommand):
         )
 
     def _create_useful_links(self):
-        UsefulLink.objects.create(header='Katastr nemovitostí', link='https://nahlizenidokn.cuzk.cz', order=1, published=True)
+        UsefulLink.objects.create(
+            header='Katastr nemovitostí', link='https://nahlizenidokn.cuzk.cz', order=1, published=True
+        )
         UsefulLink.objects.create(header='Czech POINT', link='https://www.czechpoint.cz', order=2, published=True)
 
     def _create_survey(self, owners):
@@ -329,11 +331,39 @@ class Command(BaseCommand):
         now = timezone.now()
 
         faults_data = [
-            ('Nefunguje osvětlení ve sklepě', 'Osvětlení ve sklepním prostoru u vchodu A nesvítí.', entrances[0], owners[0], None, False),
-            ('Prasklé potrubí v suterénu', 'V suterénu vchodu A praskla voda, je potřeba urychleně opravit.', entrances[0], owners[2], admin, True),
-            ('Rozbité zvonění u vchodu B', 'Zvonek u vchodu B nefunguje, je potřeba vyměnit tlačítko.', entrances[1], owners[3], None, False),
+            (
+                'Nefunguje osvětlení ve sklepě',
+                'Osvětlení ve sklepním prostoru u vchodu A nesvítí.',
+                entrances[0],
+                owners[0],
+                None,
+                False,
+            ),
+            (
+                'Prasklé potrubí v suterénu',
+                'V suterénu vchodu A praskla voda, je potřeba urychleně opravit.',
+                entrances[0],
+                owners[2],
+                admin,
+                True,
+            ),
+            (
+                'Rozbité zvonění u vchodu B',
+                'Zvonek u vchodu B nefunguje, je potřeba vyměnit tlačítko.',
+                entrances[1],
+                owners[3],
+                None,
+                False,
+            ),
             ('Nefunguje výtah', 'Výtah ve vchodu B hlásí poruchu a nejezdí.', entrances[1], owners[4], admin, True),
-            ('Poškozená fasáda po bouřce', 'Po bouřce odpadl kus omítky z fasády u vchodu A.', entrances[0], owners[1], None, False),
+            (
+                'Poškozená fasáda po bouřce',
+                'Po bouřce odpadl kus omítky z fasády u vchodu A.',
+                entrances[0],
+                owners[1],
+                None,
+                False,
+            ),
         ]
 
         for subject, description, entrance, reporter, resolver, closed in faults_data:
@@ -353,16 +383,12 @@ class Command(BaseCommand):
                 FaultReportLog.objects.create(
                     fault_report=fault, user=admin, resolver=resolver, type=FaultReportLog.TYPE_ASSIGNED
                 )
-                FaultComment.objects.create(
-                    fault_report=fault, author=resolver, body='Beru na vědomí, řeším.'
-                )
+                FaultComment.objects.create(fault_report=fault, author=resolver, body='Beru na vědomí, řeším.')
             if closed:
                 FaultReportLog.objects.create(
                     fault_report=fault, user=resolver, resolver=resolver, type=FaultReportLog.TYPE_CLOSED
                 )
-                FaultComment.objects.create(
-                    fault_report=fault, author=resolver, body='Vyřešeno, opraveno.'
-                )
+                FaultComment.objects.create(fault_report=fault, author=resolver, body='Vyřešeno, opraveno.')
 
     def _create_adverts(self, owners):
         prodam = AdvertType.objects.get(description='Prodám')
@@ -457,6 +483,4 @@ class Command(BaseCommand):
             project.watching_users.add(admin, assignee)
             for tag in tags:
                 TaggedItem.objects.create(tag=tag, content_type=project_ct, object_id=project.pk)
-            ProjectComment.objects.create(
-                project=project, author=assignee, body='Beru na vědomí, budu řešit.'
-            )
+            ProjectComment.objects.create(project=project, author=assignee, body='Beru na vědomí, budu řešit.')

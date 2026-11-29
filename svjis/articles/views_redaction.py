@@ -627,25 +627,25 @@ def redaction_useful_link_view(request):
         {'key': 'published', 'label': _('Published')},
     ]
     rows = []
-    for l in useful_link_list:
+    for link in useful_link_list:
         rows.append(
             {
-                'url': reverse('redaction_useful_link_edit', args=[l.pk]),
+                'url': reverse('redaction_useful_link_edit', args=[link.pk]),
                 'cells': {
                     'header': mark_safe(
-                        f'<a href="{escape(l.link)}" onclick="event.stopPropagation()">{escape(l.header)}</a>'
+                        f'<a href="{escape(link.link)}" onclick="event.stopPropagation()">{escape(link.header)}</a>'
                     ),
-                    'order': l.order,
-                    'published': yes_no(l.published),
+                    'order': link.order,
+                    'published': yes_no(link.published),
                 },
                 'actions': [
                     {
-                        'url': reverse('redaction_useful_link_edit', args=[l.pk]),
+                        'url': reverse('redaction_useful_link_edit', args=[link.pk]),
                         'icon': 'edit',
                         'label': _('Edit'),
                     },
                     {
-                        'url': reverse('redaction_useful_link_delete', args=[l.pk]),
+                        'url': reverse('redaction_useful_link_delete', args=[link.pk]),
                         'icon': 'delete',
                         'label': _('Delete'),
                         'danger': True,

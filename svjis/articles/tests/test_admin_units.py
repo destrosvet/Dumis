@@ -10,7 +10,9 @@ class BuildingUnitDataMixin(UserDataMixin):
     def setUpTestData(cls):
         super().setUpTestData()
         cls.building = Building.objects.create(address="Sluneční 1", city="Praha", post_code="140 00")
-        cls.entrance = BuildingEntrance.objects.create(building=cls.building, description="Vchod A", address="Sluneční 1")
+        cls.entrance = BuildingEntrance.objects.create(
+            building=cls.building, description="Vchod A", address="Sluneční 1"
+        )
         cls.flat_type = BuildingUnitType.objects.create(description="Byt")
         cls.unit = BuildingUnit.objects.create(
             building=cls.building,

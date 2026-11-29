@@ -34,7 +34,7 @@
             <td class="icon">
                 {% if row.actions %}
                 <div class="action-menu" onclick="event.stopPropagation()">
-                    {% with row.actions|first as primary %}
+                    {% with primary=row.actions|first %}
                     <a class="action-menu__trigger" href="{{ primary.url }}"{% if primary.confirm %} onclick="if (!confirm('{{ primary.confirm|escapejs }}')) return false;"{% endif %} title="{{ primary.label }}">{% icon primary.icon %} {{ primary.label }}</a>
                     {% endwith %}
                     {% if row.actions|length > 1 %}

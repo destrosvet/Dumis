@@ -189,10 +189,7 @@ def projects_kanban_view(request):
         p.tag_list = tags_by_project.get(p.id, [])
         p.can_edit_by_me = p.can_be_edited_by(request.user)
 
-    columns = [
-        {'status': s, 'projects': [p for p in project_list if p.status_id == s.id]}
-        for s in statuses
-    ]
+    columns = [{'status': s, 'projects': [p for p in project_list if p.status_id == s.id]} for s in statuses]
 
     ctx = utils.get_context()
     ctx['aside_menu_name'] = _("Projects")
@@ -208,9 +205,7 @@ def projects_kanban_view(request):
 def project_view(request, slug):
     project = get_object_or_404(models.Project, slug=slug)
     ct = ContentType.objects.get_for_model(models.Project)
-    tag_ids = models.TaggedItem.objects.filter(content_type=ct, object_id=project.pk).values_list(
-        'tag_id', flat=True
-    )
+    tag_ids = models.TaggedItem.objects.filter(content_type=ct, object_id=project.pk).values_list('tag_id', flat=True)
 
     ctx = utils.get_context()
     ctx['aside_menu_name'] = _("Projects")
@@ -546,9 +541,7 @@ def project_comment_modify_view(request):
             form.save()
         else:
             messages.error(request, form.errors)
-        return redirect(
-            reverse(project_watch_view) + f"?id={comment.project.pk}&comment_id={comment.pk}&watch=1"
-        )
+        return redirect(reverse(project_watch_view) + f"?id={comment.project.pk}&comment_id={comment.pk}&watch=1")
     else:
         messages.error(request, _('Comment cannot be modified anymore'))
         return redirect(reverse('project', kwargs={'slug': comment.project.slug}))

@@ -40,9 +40,7 @@ class ProjectsTest(UserDataMixin, TestCase):
     def tag_names(self, project):
         ct = ContentType.objects.get_for_model(models.Project)
         return list(
-            models.TaggedItem.objects.filter(content_type=ct, object_id=project.pk).values_list(
-                'tag__name', flat=True
-            )
+            models.TaggedItem.objects.filter(content_type=ct, object_id=project.pk).values_list('tag__name', flat=True)
         )
 
     def test_retrieve(self):
