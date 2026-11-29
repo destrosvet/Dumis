@@ -2177,6 +2177,105 @@ msgstr "Chcete odstrániť túto anketu"
 msgid "Data for last {} days."
 msgstr "Údaje za posledných {} dní."
 
+msgid "File is too large."
+msgstr "Súbor je príliš veľký."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Platnosť do nesmie byť skôr ako platnosť od."
+
+msgid "A document cannot supersede itself."
+msgstr "Dokument nemôže nahrádzať sám seba."
+
+msgid "Unknown tag."
+msgstr "Neznámy štítok."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Hľadaný výraz môže mať najviac 100 znakov."
+
+msgid "Nothing"
+msgstr "Nič"
+
+msgid "Validity and notice period"
+msgstr "Platnosť a výpovedná lehota"
+
+msgid "Periodic review"
+msgstr "Pravidelná revízia"
+
+msgid "Tracking"
+msgstr "Sledovanie"
+
+msgid "Default review interval (months)"
+msgstr "Predvolený interval revízie (mesiace)"
+
+msgid "Contact person"
+msgstr "Kontaktná osoba"
+
+msgid "Note"
+msgstr "Poznámka"
+
+msgid "Title"
+msgstr "Názov"
+
+msgid "Category"
+msgstr "Kategória"
+
+msgid "Counterparty"
+msgstr "Protistrana"
+
+msgid "Reference number"
+msgstr "Číslo zmluvy"
+
+msgid "Issued date"
+msgstr "Dátum vystavenia"
+
+msgid "Valid from"
+msgstr "Platnosť od"
+
+msgid "Valid to"
+msgstr "Platnosť do"
+
+msgid "Notice period (days)"
+msgstr "Výpovedná lehota (dni)"
+
+msgid "Automatic renewal"
+msgstr "Automatické predĺženie"
+
+msgid "Last review"
+msgstr "Posledná revízia"
+
+msgid "Review interval (months)"
+msgstr "Interval revízie (mesiace)"
+
+msgid "Next review"
+msgstr "Ďalšia revízia"
+
+msgid "Annual amount"
+msgstr "Suma za rok"
+
+msgid "Responsible person"
+msgstr "Zodpovedná osoba"
+
+msgid "Supersedes"
+msgstr "Nahrádza"
+
+msgid "Archived"
+msgstr "Archivované"
+
+msgid "Can view Documents"
+msgstr "Vidí menu Dokumenty"
+
+msgid "Can edit Documents"
+msgstr "Môže upravovať dokumenty"
+
+msgid "Document"
+msgstr "Dokument"
+
+msgid "All documents"
+msgstr "Všetky dokumenty"
+
+msgid "Archive"
+msgstr "Archív"
+
 #~ msgid "Vote"
 #~ msgstr "Hlasovať"
 

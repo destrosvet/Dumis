@@ -12,7 +12,8 @@ export async function apiFetch(path, options = {}) {
   if (!SAFE_METHODS.has(method)) {
     headers['X-CSRFToken'] = getCookie('csrftoken')
   }
-  if (options.body !== undefined) {
+  // FormData (file uploads) must not get a Content-Type: the browser sets the multipart boundary itself.
+  if (options.body !== undefined && !(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
 

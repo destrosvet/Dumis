@@ -1,8 +1,10 @@
+import calendar
 import os
+import unicodedata
 
 from . import managers
 from .model_utils import unique_slugify, get_asset_icon, get_age_in_minutes
-from datetime import date
+from datetime import date, timedelta
 from django.db import models
 from django.conf import settings
 from django.contrib.auth.models import User, Group
@@ -883,9 +885,7 @@ class ProjectLog(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='logs')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_project_logs', null=True)
     assignee = models.ForeignKey(User, on_delete=models.CASCADE, related_name='assigned_project_logs', null=True)
-    from_status = models.ForeignKey(
-        ProjectStatus, on_delete=models.SET_NULL, related_name='+', null=True, blank=True
-    )
+    from_status = models.ForeignKey(ProjectStatus, on_delete=models.SET_NULL, related_name='+', null=True, blank=True)
     to_status = models.ForeignKey(ProjectStatus, on_delete=models.SET_NULL, related_name='+', null=True, blank=True)
     type = models.CharField(_("Type"), max_length=15, choices=TYPE_CHOICES, default=TYPE_MODIFIED)
     entry_time = models.DateTimeField(auto_now_add=True)
@@ -894,6 +894,218 @@ class ProjectLog(models.Model):
 
     def __str__(self):
         return f"ProjectLog: {self.project} ({self.type})"
+
+
+# Documents
+#####################
+
+MEDIA_DOCUMENT_ASSETS_DIR = 'documents'
+
+DOCUMENT_ATTENTION_DAYS_VALIDITY = getattr(settings, 'SVJIS_DOCUMENT_ATTENTION_DAYS_VALIDITY', 90)
+DOCUMENT_ATTENTION_DAYS_REVIEW = getattr(settings, 'SVJIS_DOCUMENT_ATTENTION_DAYS_REVIEW', 30)
+
+
+def normalize_search_text(value: str) -> str:
+    """Lowercase and strip diacritics so that 'pojisteni' matches 'Pojištění'."""
+    decomposed = unicodedata.normalize('NFKD', value or '')
+    return ''.join(c for c in decomposed if not unicodedata.combining(c)).lower()
+
+
+def add_months(d: date, months: int) -> date:
+    month_index = d.month - 1 + months
+    year = d.year + month_index // 12
+    month = month_index % 12 + 1
+    day = min(d.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+class DocumentCategory(models.Model):
+    TRACKING_NONE = 'none'
+    TRACKING_VALIDITY = 'validity'
+    TRACKING_REVIEW = 'review'
+    TRACKING_CHOICES = (
+        (TRACKING_NONE, _("Nothing")),
+        (TRACKING_VALIDITY, _("Validity and notice period")),
+        (TRACKING_REVIEW, _("Periodic review")),
+    )
+
+    name = models.CharField(_("Name"), max_length=50, unique=True)
+    order = models.SmallIntegerField(_("Order"), default=0)
+    color = models.CharField(_("Color"), max_length=10, choices=BADGE_COLOR_CHOICES, default='slate')
+    tracking = models.CharField(_("Tracking"), max_length=10, choices=TRACKING_CHOICES, default=TRACKING_NONE)
+    default_review_interval_months = models.PositiveSmallIntegerField(
+        _("Default review interval (months)"), null=True, blank=True
+    )
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['order', 'name']
+
+
+class Counterparty(models.Model):
+    name = models.CharField(_("Name"), max_length=100, unique=True)
+    registration_no = models.CharField(_("Registration No."), max_length=20, blank=True)
+    contact_person = models.CharField(_("Contact person"), max_length=100, blank=True)
+    email = models.EmailField(_("E-Mail"), blank=True)
+    phone = models.CharField(_("Phone"), max_length=30, blank=True)
+    note = models.TextField(_("Note"), blank=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['name']
+
+
+class Document(models.Model):
+    STATUS_VALID = 'valid'
+    STATUS_ATTENTION = 'attention'
+    STATUS_OVERDUE = 'overdue'
+    STATUS_ARCHIVED = 'archived'
+
+    title = models.CharField(_("Title"), max_length=200)
+    category = models.ForeignKey(DocumentCategory, on_delete=models.PROTECT, verbose_name=_("Category"))
+    counterparty = models.ForeignKey(
+        Counterparty, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("Counterparty")
+    )
+    reference_number = models.CharField(_("Reference number"), max_length=100, blank=True)
+    description = models.TextField(_("Description"), blank=True)
+    issued_date = models.DateField(_("Issued date"), null=True, blank=True)
+    valid_from = models.DateField(_("Valid from"), null=True, blank=True)
+    valid_to = models.DateField(_("Valid to"), null=True, blank=True)
+    notice_period_days = models.PositiveIntegerField(_("Notice period (days)"), null=True, blank=True)
+    auto_renewal = models.BooleanField(_("Automatic renewal"), default=False)
+    last_review_date = models.DateField(_("Last review"), null=True, blank=True)
+    review_interval_months = models.PositiveSmallIntegerField(_("Review interval (months)"), null=True, blank=True)
+    next_review_date = models.DateField(_("Next review"), null=True, blank=True)
+    annual_amount = models.DecimalField(_("Annual amount"), max_digits=12, decimal_places=2, null=True, blank=True)
+    responsible_user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='responsible_document_set',
+        verbose_name=_("Responsible person"),
+    )
+    supersedes = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='superseded_by_set',
+        verbose_name=_("Supersedes"),
+    )
+    archived = models.BooleanField(_("Archived"), default=False)
+    created_by_user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name='created_document_set'
+    )
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+    search_text = models.TextField(blank=True, editable=False)
+
+    def __str__(self):
+        return f"Document: {self.title}"
+
+    class Meta:
+        ordering = ['category__order', 'title']
+        permissions = (
+            ("svjis_view_documents", _("Can view Documents")),
+            ("svjis_edit_documents", _("Can edit Documents")),
+        )
+
+    @property
+    def tags(self):
+        ct = ContentType.objects.get_for_model(Document)
+        tag_ids = TaggedItem.objects.filter(content_type=ct, object_id=self.pk).values_list('tag_id', flat=True)
+        return Tag.objects.filter(pk__in=list(tag_ids))
+
+    @property
+    def effective_review_interval_months(self):
+        return self.review_interval_months or self.category.default_review_interval_months
+
+    @property
+    def action_date(self):
+        """The date the board has to act by: last day to give notice, or the next review."""
+        tracking = self.category.tracking
+        if tracking == DocumentCategory.TRACKING_VALIDITY and self.valid_to:
+            return self.valid_to - timedelta(days=self.notice_period_days or 0)
+        if tracking == DocumentCategory.TRACKING_REVIEW:
+            return self.next_review_date
+        return None
+
+    def get_status(self, today=None):
+        if self.archived:
+            return self.STATUS_ARCHIVED
+        action = self.action_date
+        if action is None:
+            return self.STATUS_VALID
+        today = today or date.today()
+        if action < today:
+            return self.STATUS_OVERDUE
+        threshold = (
+            DOCUMENT_ATTENTION_DAYS_REVIEW
+            if self.category.tracking == DocumentCategory.TRACKING_REVIEW
+            else DOCUMENT_ATTENTION_DAYS_VALIDITY
+        )
+        if (action - today).days <= threshold:
+            return self.STATUS_ATTENTION
+        return self.STATUS_VALID
+
+    def build_search_text(self) -> str:
+        parts = [self.title, self.reference_number, self.description, self.category.name]
+        if self.counterparty:
+            parts += [self.counterparty.name, self.counterparty.registration_no]
+        if self.pk:
+            parts += [t.name for t in self.tags]
+            for f in self.documentfile_set.all():
+                parts += [f.description, f.basename, f.extracted_text]
+        return normalize_search_text(' '.join(p for p in parts if p))
+
+    def save(self, *args, **kwargs):
+        interval = self.effective_review_interval_months if self.category_id else None
+        if self.last_review_date and interval and not self.next_review_date:
+            self.next_review_date = add_months(self.last_review_date, interval)
+        self.search_text = self.build_search_text()
+        super().save(*args, **kwargs)
+
+    def refresh_search_text(self):
+        """Re-index after related data (tags, files) changed without the document itself being saved."""
+        Document.objects.filter(pk=self.pk).update(search_text=self.build_search_text())
+
+
+def document_directory_path(instance, filename):
+    return f'{MEDIA_DOCUMENT_ASSETS_DIR}/{instance.document_id}/{filename}'
+
+
+class DocumentFile(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, verbose_name=_("Document"))
+    file = models.FileField(_("File"), upload_to=document_directory_path, max_length=255)
+    description = models.CharField(_("Description"), max_length=100, blank=True)
+    size = models.PositiveBigIntegerField(default=0)
+    extracted_text = models.TextField(blank=True, editable=False)
+    uploaded_by_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    uploaded_date = models.DateTimeField(auto_now_add=True)
+
+    def delete(self, *args, **kwargs):
+        if self.file and os.path.isfile(self.file.path):
+            os.remove(self.file.path)
+        super().delete(*args, **kwargs)
+
+    def __str__(self):
+        return f"DocumentFile: {self.basename}"
+
+    @property
+    def basename(self):
+        return os.path.basename(self.file.name)
+
+    @property
+    def icon(self):
+        return get_asset_icon(self.basename)
+
+    class Meta:
+        ordering = ['uploaded_date', 'id']
 
 
 # Tags
@@ -914,6 +1126,7 @@ class Tag(models.Model):
 
 TAG_MODELS = [
     (Project, _("Project")),
+    (Document, _("Document")),
 ]
 
 

@@ -61,12 +61,18 @@ class ArticleForm(forms.ModelForm):
                 attrs={'class': 'common-textarea hugerte', 'rows': '20', 'cols': '30', 'data-height': '700'},
             ),
             'menu': forms.widgets.Select(attrs={'class': 'common-input', 'form': 'article-edit-form'}),
-            'allow_comments': forms.widgets.CheckboxInput(attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}),
-            'published': forms.widgets.CheckboxInput(attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}),
+            'allow_comments': forms.widgets.CheckboxInput(
+                attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}
+            ),
+            'published': forms.widgets.CheckboxInput(
+                attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}
+            ),
             'published_date': forms.widgets.DateInput(
                 attrs={'class': 'common-input', 'type': 'date', 'form': 'article-edit-form'}, format='%Y-%m-%d'
             ),
-            'visible_for_all': forms.widgets.CheckboxInput(attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}),
+            'visible_for_all': forms.widgets.CheckboxInput(
+                attrs={'class': 'common-input-chck', 'form': 'article-edit-form'}
+            ),
         }
 
 
@@ -244,12 +250,17 @@ class CustomFieldContentTypeChoiceField(forms.ModelChoiceField):
 
 class CustomFieldDefinitionForm(forms.ModelForm):
     content_type = CustomFieldContentTypeChoiceField(
-        queryset=ContentType.objects.filter(
-            pk__in=[ContentType.objects.get_for_model(model).pk for model, _label in models.CUSTOM_FIELD_MODELS]
-        ),
+        queryset=ContentType.objects.none(),
         label=_("Entity type"),
         widget=forms.widgets.Select(attrs={'class': 'common-input'}),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Resolved here, not at import time, so that `migrate` works on an empty database.
+        self.fields['content_type'].queryset = ContentType.objects.filter(
+            pk__in=[ContentType.objects.get_for_model(model).pk for model, _label in models.CUSTOM_FIELD_MODELS]
+        )
 
     class Meta:
         model = models.CustomFieldDefinition

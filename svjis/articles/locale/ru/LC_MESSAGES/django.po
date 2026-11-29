@@ -2189,6 +2189,105 @@ msgstr "Вы хотите удалить этот опрос"
 msgid "Data for last {} days."
 msgstr "Данные за последние {} дней."
 
+msgid "File is too large."
+msgstr "Файл слишком большой."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Дата окончания не может быть раньше даты начала."
+
+msgid "A document cannot supersede itself."
+msgstr "Документ не может заменять сам себя."
+
+msgid "Unknown tag."
+msgstr "Неизвестный тег."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Поисковый запрос может содержать не более 100 символов."
+
+msgid "Nothing"
+msgstr "Ничего"
+
+msgid "Validity and notice period"
+msgstr "Срок действия и срок уведомления"
+
+msgid "Periodic review"
+msgstr "Периодическая проверка"
+
+msgid "Tracking"
+msgstr "Отслеживание"
+
+msgid "Default review interval (months)"
+msgstr "Интервал проверки по умолчанию (месяцы)"
+
+msgid "Contact person"
+msgstr "Контактное лицо"
+
+msgid "Note"
+msgstr "Примечание"
+
+msgid "Title"
+msgstr "Название"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Counterparty"
+msgstr "Контрагент"
+
+msgid "Reference number"
+msgstr "Номер договора"
+
+msgid "Issued date"
+msgstr "Дата выдачи"
+
+msgid "Valid from"
+msgstr "Действует с"
+
+msgid "Valid to"
+msgstr "Действует до"
+
+msgid "Notice period (days)"
+msgstr "Срок уведомления (дни)"
+
+msgid "Automatic renewal"
+msgstr "Автоматическое продление"
+
+msgid "Last review"
+msgstr "Последняя проверка"
+
+msgid "Review interval (months)"
+msgstr "Интервал проверки (месяцы)"
+
+msgid "Next review"
+msgstr "Следующая проверка"
+
+msgid "Annual amount"
+msgstr "Годовая сумма"
+
+msgid "Responsible person"
+msgstr "Ответственное лицо"
+
+msgid "Supersedes"
+msgstr "Заменяет"
+
+msgid "Archived"
+msgstr "В архиве"
+
+msgid "Can view Documents"
+msgstr "Может просматривать Документы"
+
+msgid "Can edit Documents"
+msgstr "Может редактировать Документы"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "All documents"
+msgstr "Все документы"
+
+msgid "Archive"
+msgstr "Архив"
+
 #~ msgid "Vote"
 #~ msgstr "Голосовать"
 

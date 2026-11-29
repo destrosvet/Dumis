@@ -1,0 +1,11 @@
+{% extends "base-with-aside-menu.html" %}
+
+{% load vite %}
+
+{% block cnt %}
+
+<div id="documents-root" style="display: contents;" data-can-edit="{{ can_edit|yesno:'1,0' }}"></div>
+{% vite_css 'js/documents/index.jsx' %}
+<script type="module" src="{% vite_asset 'js/documents/index.jsx' %}"></script>
+
+{% endblock cnt %}

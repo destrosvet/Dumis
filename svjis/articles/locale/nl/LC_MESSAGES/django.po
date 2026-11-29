@@ -2181,6 +2181,105 @@ msgstr "Bevestig het verwijderen van"
 msgid "Data for last {} days."
 msgstr "Gegevens van de afgelopen {} dagen."
 
+msgid "File is too large."
+msgstr "Het bestand is te groot."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Geldig tot mag niet vóór geldig vanaf liggen."
+
+msgid "A document cannot supersede itself."
+msgstr "Een document kan zichzelf niet vervangen."
+
+msgid "Unknown tag."
+msgstr "Onbekend label."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "De zoekterm mag maximaal 100 tekens bevatten."
+
+msgid "Nothing"
+msgstr "Niets"
+
+msgid "Validity and notice period"
+msgstr "Geldigheid en opzegtermijn"
+
+msgid "Periodic review"
+msgstr "Periodieke keuring"
+
+msgid "Tracking"
+msgstr "Bewaking"
+
+msgid "Default review interval (months)"
+msgstr "Standaard keuringsinterval (maanden)"
+
+msgid "Contact person"
+msgstr "Contactpersoon"
+
+msgid "Note"
+msgstr "Notitie"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Counterparty"
+msgstr "Wederpartij"
+
+msgid "Reference number"
+msgstr "Referentienummer"
+
+msgid "Issued date"
+msgstr "Uitgiftedatum"
+
+msgid "Valid from"
+msgstr "Geldig vanaf"
+
+msgid "Valid to"
+msgstr "Geldig tot"
+
+msgid "Notice period (days)"
+msgstr "Opzegtermijn (dagen)"
+
+msgid "Automatic renewal"
+msgstr "Automatische verlenging"
+
+msgid "Last review"
+msgstr "Laatste keuring"
+
+msgid "Review interval (months)"
+msgstr "Keuringsinterval (maanden)"
+
+msgid "Next review"
+msgstr "Volgende keuring"
+
+msgid "Annual amount"
+msgstr "Jaarbedrag"
+
+msgid "Responsible person"
+msgstr "Verantwoordelijke"
+
+msgid "Supersedes"
+msgstr "Vervangt"
+
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+msgid "Can view Documents"
+msgstr "Kan Documenten bekijken"
+
+msgid "Can edit Documents"
+msgstr "Kan Documenten bewerken"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "All documents"
+msgstr "Alle documenten"
+
+msgid "Archive"
+msgstr "Archief"
+
 #~ msgid "Vote"
 #~ msgstr "Stemmen"
 

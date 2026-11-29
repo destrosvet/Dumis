@@ -2188,6 +2188,105 @@ msgstr "Czy chcesz usunąć tę ankietę?"
 msgid "Data for last {} days."
 msgstr "Dane za ostatnie {} dni."
 
+msgid "File is too large."
+msgstr "Plik jest za duży."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Data ważności do nie może być wcześniejsza niż data od."
+
+msgid "A document cannot supersede itself."
+msgstr "Dokument nie może zastępować samego siebie."
+
+msgid "Unknown tag."
+msgstr "Nieznany tag."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Szukana fraza może mieć maksymalnie 100 znaków."
+
+msgid "Nothing"
+msgstr "Nic"
+
+msgid "Validity and notice period"
+msgstr "Ważność i okres wypowiedzenia"
+
+msgid "Periodic review"
+msgstr "Okresowy przegląd"
+
+msgid "Tracking"
+msgstr "Monitorowanie"
+
+msgid "Default review interval (months)"
+msgstr "Domyślny interwał przeglądu (miesiące)"
+
+msgid "Contact person"
+msgstr "Osoba kontaktowa"
+
+msgid "Note"
+msgstr "Notatka"
+
+msgid "Title"
+msgstr "Tytuł"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Counterparty"
+msgstr "Kontrahent"
+
+msgid "Reference number"
+msgstr "Numer umowy"
+
+msgid "Issued date"
+msgstr "Data wystawienia"
+
+msgid "Valid from"
+msgstr "Ważne od"
+
+msgid "Valid to"
+msgstr "Ważne do"
+
+msgid "Notice period (days)"
+msgstr "Okres wypowiedzenia (dni)"
+
+msgid "Automatic renewal"
+msgstr "Automatyczne przedłużenie"
+
+msgid "Last review"
+msgstr "Ostatni przegląd"
+
+msgid "Review interval (months)"
+msgstr "Interwał przeglądu (miesiące)"
+
+msgid "Next review"
+msgstr "Następny przegląd"
+
+msgid "Annual amount"
+msgstr "Kwota roczna"
+
+msgid "Responsible person"
+msgstr "Osoba odpowiedzialna"
+
+msgid "Supersedes"
+msgstr "Zastępuje"
+
+msgid "Archived"
+msgstr "Zarchiwizowany"
+
+msgid "Can view Documents"
+msgstr "Może przeglądać Dokumenty"
+
+msgid "Can edit Documents"
+msgstr "Może edytować Dokumenty"
+
+msgid "Document"
+msgstr "Dokument"
+
+msgid "All documents"
+msgstr "Wszystkie dokumenty"
+
+msgid "Archive"
+msgstr "Archiwum"
+
 #~ msgid "Vote"
 #~ msgstr "Głosuj"
 

@@ -2188,6 +2188,105 @@ msgstr "Ви хочете видалити це опитування"
 msgid "Data for last {} days."
 msgstr "Дані за останні {} днів."
 
+msgid "File is too large."
+msgstr "Файл занадто великий."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Дата закінчення не може бути раніше дати початку."
+
+msgid "A document cannot supersede itself."
+msgstr "Документ не може замінювати сам себе."
+
+msgid "Unknown tag."
+msgstr "Невідомий тег."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Пошуковий запит може містити не більше 100 символів."
+
+msgid "Nothing"
+msgstr "Нічого"
+
+msgid "Validity and notice period"
+msgstr "Термін дії та строк попередження"
+
+msgid "Periodic review"
+msgstr "Періодична перевірка"
+
+msgid "Tracking"
+msgstr "Відстеження"
+
+msgid "Default review interval (months)"
+msgstr "Інтервал перевірки за замовчуванням (місяці)"
+
+msgid "Contact person"
+msgstr "Контактна особа"
+
+msgid "Note"
+msgstr "Примітка"
+
+msgid "Title"
+msgstr "Назва"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Counterparty"
+msgstr "Контрагент"
+
+msgid "Reference number"
+msgstr "Номер договору"
+
+msgid "Issued date"
+msgstr "Дата видачі"
+
+msgid "Valid from"
+msgstr "Діє з"
+
+msgid "Valid to"
+msgstr "Діє до"
+
+msgid "Notice period (days)"
+msgstr "Строк попередження (дні)"
+
+msgid "Automatic renewal"
+msgstr "Автоматичне продовження"
+
+msgid "Last review"
+msgstr "Остання перевірка"
+
+msgid "Review interval (months)"
+msgstr "Інтервал перевірки (місяці)"
+
+msgid "Next review"
+msgstr "Наступна перевірка"
+
+msgid "Annual amount"
+msgstr "Річна сума"
+
+msgid "Responsible person"
+msgstr "Відповідальна особа"
+
+msgid "Supersedes"
+msgstr "Замінює"
+
+msgid "Archived"
+msgstr "В архіві"
+
+msgid "Can view Documents"
+msgstr "Може переглядати Документи"
+
+msgid "Can edit Documents"
+msgstr "Може редагувати Документи"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "All documents"
+msgstr "Усі документи"
+
+msgid "Archive"
+msgstr "Архів"
+
 #~ msgid "Vote"
 #~ msgstr "Голосувати"
 
