@@ -6,6 +6,7 @@ from . import (
     views_faults,
     views_adverts,
     views_projects,
+    views_documents,
     views_admin,
 )
 from django.urls import path, include
@@ -304,9 +305,7 @@ urlpatterns = [
         views_admin.admin_project_status_edit_view,
         name='admin_project_status_edit',
     ),
-    path(
-        'admin_project_status_save/', views_admin.admin_project_status_save_view, name='admin_project_status_save'
-    ),
+    path('admin_project_status_save/', views_admin.admin_project_status_save_view, name='admin_project_status_save'),
     path(
         'admin_project_status_delete/<int:pk>/',
         views_admin.admin_project_status_delete_view,
@@ -316,6 +315,7 @@ urlpatterns = [
     path('admin_tag_edit/<int:pk>/', views_admin.admin_tag_edit_view, name='admin_tag_edit'),
     path('admin_tag_save/', views_admin.admin_tag_save_view, name='admin_tag_save'),
     path('admin_tag_delete/<int:pk>/', views_admin.admin_tag_delete_view, name='admin_tag_delete'),
+    path('documents/', views_documents.documents_view, name='documents'),
     path('admin_messages/', views_admin.admin_messages_view, name='admin_messages'),
     path('admin_about/', views_admin.admin_about_view, name='admin_about'),
     path('login_page/', views.login_page_view, name='login_page'),

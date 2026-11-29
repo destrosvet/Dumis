@@ -50,6 +50,9 @@ def create_groups():
                 # Administration
                 'svjis_edit_admin_project_statuses',
                 'svjis_edit_admin_tags',
+                # Documents
+                'svjis_view_documents',
+                'svjis_edit_documents',
             ],
         },
         {
@@ -111,6 +114,9 @@ def create_groups():
                 'svjis_add_project',
                 'svjis_manage_projects',
                 'svjis_add_project_comment',
+                # Documents
+                'svjis_view_documents',
+                'svjis_edit_documents',
             ],
         },
         {
@@ -209,9 +215,18 @@ def create_preferences():
             'key': 'mail.template.fault.comment.notification',
             'value': 'Uživatel {author} přidal nový komentář k závadě {link}: <br><br><br>{comment}',
         },
-        {'key': 'mail.template.fault.assigned', 'value': 'Uživatel {assignor} vám přiřadil tiket {link}: <br><br><br>{description}'},
-        {'key': 'mail.template.fault.closed', 'value': 'Uživatel {user} uzavřel tiket {link}: <br><br><br>{description}'},
-        {'key': 'mail.template.fault.reopened', 'value': 'Uživatel {user} znovu otevřel tiket {link}: <br><br><br>{description}'},
+        {
+            'key': 'mail.template.fault.assigned',
+            'value': 'Uživatel {assignor} vám přiřadil tiket {link}: <br><br><br>{description}',
+        },
+        {
+            'key': 'mail.template.fault.closed',
+            'value': 'Uživatel {user} uzavřel tiket {link}: <br><br><br>{description}',
+        },
+        {
+            'key': 'mail.template.fault.reopened',
+            'value': 'Uživatel {user} znovu otevřel tiket {link}: <br><br><br>{description}',
+        },
         {
             'key': 'mail.template.project.notification',
             'value': 'Uživatel {author} založil nový projekt {link}: <br><br><br>{description}',

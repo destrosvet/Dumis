@@ -39,6 +39,11 @@ svjis_add_project = "articles.svjis_add_project"  # Can add Project
 svjis_manage_projects = "articles.svjis_manage_projects"  # Can manage all Projects
 svjis_add_project_comment = "articles.svjis_add_project_comment"  # Can add Project comment
 
+# Documents
+
+svjis_view_documents = "articles.svjis_view_documents"  # Can view Documents
+svjis_edit_documents = "articles.svjis_edit_documents"  # Can edit Documents
+
 # Admin
 
 svjis_view_admin_menu = "articles.svjis_view_admin_menu"  # Can view Administration menu

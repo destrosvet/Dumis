@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import documents, views
 
 urlpatterns = [
     path('articles/', views.ArticleListAPIView.as_view(), name='api_article_list'),
@@ -21,4 +21,22 @@ urlpatterns = [
         views.AdminBuildingUnitOwnerCreateAPIView.as_view(),
         name='api_admin_building_unit_owner_create',
     ),
+    path('documents/', documents.DocumentListCreateAPIView.as_view(), name='api_document_list'),
+    path('documents/<int:pk>/', documents.DocumentDetailAPIView.as_view(), name='api_document_detail'),
+    path('documents/<int:pk>/files/', documents.DocumentFileUploadAPIView.as_view(), name='api_document_file_upload'),
+    path(
+        'documents/<int:pk>/files/<int:file_id>/',
+        documents.DocumentFileDetailAPIView.as_view(),
+        name='api_document_file_detail',
+    ),
+    path(
+        'documents/<int:pk>/files/<int:file_id>/download/',
+        documents.DocumentFileDownloadAPIView.as_view(),
+        name='api_document_file_download',
+    ),
+    path('document-categories/', documents.DocumentCategoryListAPIView.as_view(), name='api_document_category_list'),
+    path('counterparties/', documents.CounterpartyListCreateAPIView.as_view(), name='api_counterparty_list'),
+    path('counterparties/<int:pk>/', documents.CounterpartyDetailAPIView.as_view(), name='api_counterparty_detail'),
+    path('document-tags/', documents.DocumentTagListAPIView.as_view(), name='api_document_tag_list'),
+    path('document-users/', documents.DocumentUserListAPIView.as_view(), name='api_document_user_list'),
 ]

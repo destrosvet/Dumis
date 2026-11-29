@@ -959,9 +959,7 @@ def admin_user_view(request):
                 'cells': {
                     'last_name': u.last_name,
                     'first_name': u.first_name,
-                    'email': mark_safe(
-                        f'<a href="mailto:{u.email}" onclick="event.stopPropagation()">{u.email}</a>'
-                    ),
+                    'email': mark_safe(f'<a href="mailto:{u.email}" onclick="event.stopPropagation()">{u.email}</a>'),
                     'last_login': last_login,
                 },
                 'actions': actions,
@@ -1349,6 +1347,10 @@ def admin_group_edit_view(request, pk):
             ],
         },
         {
+            'name': 'Documents',
+            'perms': [{'codename': 'svjis_view_documents'}, {'codename': 'svjis_edit_documents'}],
+        },
+        {
             'name': 'Administration',
             'perms': [
                 {'codename': 'svjis_view_admin_menu'},
@@ -1711,9 +1713,7 @@ def admin_project_status_delete_view(request, pk):
     try:
         obj.delete()
     except ProtectedError:
-        messages.error(
-            request, _('Cannot delete "{}" - it is still used by one or more projects.').format(obj.name)
-        )
+        messages.error(request, _('Cannot delete "{}" - it is still used by one or more projects.').format(obj.name))
     return redirect(admin_project_status_view)
 
 

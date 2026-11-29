@@ -2224,6 +2224,105 @@ msgstr "Vlastní účet nemůžete sloučit do jiného uživatele."
 msgid "Merged into {name}."
 msgstr "Sloučeno do uživatele {name}."
 
+msgid "File is too large."
+msgstr "Soubor je příliš velký."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Platnost do nesmí být dřív než platnost od."
+
+msgid "A document cannot supersede itself."
+msgstr "Dokument nemůže nahrazovat sám sebe."
+
+msgid "Unknown tag."
+msgstr "Neznámý štítek."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Hledaný výraz může mít nejvýše 100 znaků."
+
+msgid "Nothing"
+msgstr "Nic"
+
+msgid "Validity and notice period"
+msgstr "Platnost a výpovědní lhůta"
+
+msgid "Periodic review"
+msgstr "Pravidelná revize"
+
+msgid "Tracking"
+msgstr "Hlídání"
+
+msgid "Default review interval (months)"
+msgstr "Výchozí interval revize (měsíce)"
+
+msgid "Contact person"
+msgstr "Kontaktní osoba"
+
+msgid "Note"
+msgstr "Poznámka"
+
+msgid "Title"
+msgstr "Název"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Counterparty"
+msgstr "Protistrana"
+
+msgid "Reference number"
+msgstr "Číslo smlouvy"
+
+msgid "Issued date"
+msgstr "Datum vystavení"
+
+msgid "Valid from"
+msgstr "Platnost od"
+
+msgid "Valid to"
+msgstr "Platnost do"
+
+msgid "Notice period (days)"
+msgstr "Výpovědní lhůta (dny)"
+
+msgid "Automatic renewal"
+msgstr "Automatická prolongace"
+
+msgid "Last review"
+msgstr "Poslední revize"
+
+msgid "Review interval (months)"
+msgstr "Interval revize (měsíce)"
+
+msgid "Next review"
+msgstr "Další revize"
+
+msgid "Annual amount"
+msgstr "Částka za rok"
+
+msgid "Responsible person"
+msgstr "Odpovědná osoba"
+
+msgid "Supersedes"
+msgstr "Nahrazuje"
+
+msgid "Archived"
+msgstr "Archivováno"
+
+msgid "Can view Documents"
+msgstr "Vidí menu Dokumenty"
+
+msgid "Can edit Documents"
+msgstr "Může editovat dokumenty"
+
+msgid "Document"
+msgstr "Dokument"
+
+msgid "All documents"
+msgstr "Všechny dokumenty"
+
+msgid "Archive"
+msgstr "Archiv"
+
 #~ msgid "Vote"
 #~ msgstr "Hlasovat"
 

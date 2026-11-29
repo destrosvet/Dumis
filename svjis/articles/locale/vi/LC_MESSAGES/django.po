@@ -2173,6 +2173,105 @@ msgstr "Bạn có muốn xóa khảo sát này không?"
 msgid "Data for last {} days."
 msgstr "Dữ liệu trong {} ngày qua."
 
+msgid "File is too large."
+msgstr "Tệp quá lớn."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Ngày hết hiệu lực không được trước ngày bắt đầu."
+
+msgid "A document cannot supersede itself."
+msgstr "Tài liệu không thể thay thế chính nó."
+
+msgid "Unknown tag."
+msgstr "Nhãn không xác định."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Từ khóa tìm kiếm tối đa 100 ký tự."
+
+msgid "Nothing"
+msgstr "Không"
+
+msgid "Validity and notice period"
+msgstr "Hiệu lực và thời hạn báo trước"
+
+msgid "Periodic review"
+msgstr "Kiểm tra định kỳ"
+
+msgid "Tracking"
+msgstr "Theo dõi"
+
+msgid "Default review interval (months)"
+msgstr "Chu kỳ kiểm tra mặc định (tháng)"
+
+msgid "Contact person"
+msgstr "Người liên hệ"
+
+msgid "Note"
+msgstr "Ghi chú"
+
+msgid "Title"
+msgstr "Tiêu đề"
+
+msgid "Category"
+msgstr "Danh mục"
+
+msgid "Counterparty"
+msgstr "Đối tác"
+
+msgid "Reference number"
+msgstr "Số hợp đồng"
+
+msgid "Issued date"
+msgstr "Ngày phát hành"
+
+msgid "Valid from"
+msgstr "Hiệu lực từ"
+
+msgid "Valid to"
+msgstr "Hiệu lực đến"
+
+msgid "Notice period (days)"
+msgstr "Thời hạn báo trước (ngày)"
+
+msgid "Automatic renewal"
+msgstr "Tự động gia hạn"
+
+msgid "Last review"
+msgstr "Lần kiểm tra cuối"
+
+msgid "Review interval (months)"
+msgstr "Chu kỳ kiểm tra (tháng)"
+
+msgid "Next review"
+msgstr "Lần kiểm tra tiếp theo"
+
+msgid "Annual amount"
+msgstr "Số tiền hằng năm"
+
+msgid "Responsible person"
+msgstr "Người phụ trách"
+
+msgid "Supersedes"
+msgstr "Thay thế"
+
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+msgid "Can view Documents"
+msgstr "Có thể xem Tài liệu"
+
+msgid "Can edit Documents"
+msgstr "Có thể sửa Tài liệu"
+
+msgid "Document"
+msgstr "Tài liệu"
+
+msgid "All documents"
+msgstr "Tất cả tài liệu"
+
+msgid "Archive"
+msgstr "Lưu trữ"
+
 #~ msgid "Vote"
 #~ msgstr "Bỏ phiếu"
 

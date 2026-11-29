@@ -2165,6 +2165,105 @@ msgstr "Do you want to delete this survey"
 msgid "Data for last {} days."
 msgstr "Data for last {} days."
 
+msgid "File is too large."
+msgstr "File is too large."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Valid to must not be earlier than valid from."
+
+msgid "A document cannot supersede itself."
+msgstr "A document cannot supersede itself."
+
+msgid "Unknown tag."
+msgstr "Unknown tag."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "Search keyword must be at most 100 characters."
+
+msgid "Nothing"
+msgstr "Nothing"
+
+msgid "Validity and notice period"
+msgstr "Validity and notice period"
+
+msgid "Periodic review"
+msgstr "Periodic review"
+
+msgid "Tracking"
+msgstr "Tracking"
+
+msgid "Default review interval (months)"
+msgstr "Default review interval (months)"
+
+msgid "Contact person"
+msgstr "Contact person"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "Title"
+msgstr "Title"
+
+msgid "Category"
+msgstr "Category"
+
+msgid "Counterparty"
+msgstr "Counterparty"
+
+msgid "Reference number"
+msgstr "Reference number"
+
+msgid "Issued date"
+msgstr "Issued date"
+
+msgid "Valid from"
+msgstr "Valid from"
+
+msgid "Valid to"
+msgstr "Valid to"
+
+msgid "Notice period (days)"
+msgstr "Notice period (days)"
+
+msgid "Automatic renewal"
+msgstr "Automatic renewal"
+
+msgid "Last review"
+msgstr "Last review"
+
+msgid "Review interval (months)"
+msgstr "Review interval (months)"
+
+msgid "Next review"
+msgstr "Next review"
+
+msgid "Annual amount"
+msgstr "Annual amount"
+
+msgid "Responsible person"
+msgstr "Responsible person"
+
+msgid "Supersedes"
+msgstr "Supersedes"
+
+msgid "Archived"
+msgstr "Archived"
+
+msgid "Can view Documents"
+msgstr "Can view Documents"
+
+msgid "Can edit Documents"
+msgstr "Can edit Documents"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "All documents"
+msgstr "All documents"
+
+msgid "Archive"
+msgstr "Archive"
+
 #~ msgid "Vote"
 #~ msgstr "Vote"
 

@@ -2177,6 +2177,105 @@ msgstr "Biztosan törli ezt a kérdőívet?"
 msgid "Data for last {} days."
 msgstr "Adatok az elmúlt {} napról."
 
+msgid "File is too large."
+msgstr "A fájl túl nagy."
+
+msgid "Valid to must not be earlier than valid from."
+msgstr "Az érvényesség vége nem lehet korábbi a kezdeténél."
+
+msgid "A document cannot supersede itself."
+msgstr "Egy dokumentum nem helyettesítheti önmagát."
+
+msgid "Unknown tag."
+msgstr "Ismeretlen címke."
+
+msgid "Search keyword must be at most 100 characters."
+msgstr "A keresett kifejezés legfeljebb 100 karakter lehet."
+
+msgid "Nothing"
+msgstr "Semmi"
+
+msgid "Validity and notice period"
+msgstr "Érvényesség és felmondási idő"
+
+msgid "Periodic review"
+msgstr "Időszakos felülvizsgálat"
+
+msgid "Tracking"
+msgstr "Figyelés"
+
+msgid "Default review interval (months)"
+msgstr "Alapértelmezett felülvizsgálati időköz (hónap)"
+
+msgid "Contact person"
+msgstr "Kapcsolattartó"
+
+msgid "Note"
+msgstr "Megjegyzés"
+
+msgid "Title"
+msgstr "Cím"
+
+msgid "Category"
+msgstr "Kategória"
+
+msgid "Counterparty"
+msgstr "Szerződő fél"
+
+msgid "Reference number"
+msgstr "Szerződésszám"
+
+msgid "Issued date"
+msgstr "Kiállítás dátuma"
+
+msgid "Valid from"
+msgstr "Érvényes ettől"
+
+msgid "Valid to"
+msgstr "Érvényes eddig"
+
+msgid "Notice period (days)"
+msgstr "Felmondási idő (nap)"
+
+msgid "Automatic renewal"
+msgstr "Automatikus megújítás"
+
+msgid "Last review"
+msgstr "Utolsó felülvizsgálat"
+
+msgid "Review interval (months)"
+msgstr "Felülvizsgálati időköz (hónap)"
+
+msgid "Next review"
+msgstr "Következő felülvizsgálat"
+
+msgid "Annual amount"
+msgstr "Éves összeg"
+
+msgid "Responsible person"
+msgstr "Felelős személy"
+
+msgid "Supersedes"
+msgstr "Helyettesíti"
+
+msgid "Archived"
+msgstr "Archivált"
+
+msgid "Can view Documents"
+msgstr "Láthatja a Dokumentumokat"
+
+msgid "Can edit Documents"
+msgstr "Szerkesztheti a Dokumentumokat"
+
+msgid "Document"
+msgstr "Dokumentum"
+
+msgid "All documents"
+msgstr "Összes dokumentum"
+
+msgid "Archive"
+msgstr "Archívum"
+
 #~ msgid "Vote"
 #~ msgstr "Szavazás"
 

@@ -10,6 +10,7 @@ from . import (
     views_faults,
     views_adverts,
     views_projects,
+    views_documents,
     views_admin,
     models,
 )
@@ -28,6 +29,7 @@ from .permissions import (
     svjis_view_fault_menu,
     svjis_view_adverts_menu,
     svjis_view_project_menu,
+    svjis_view_documents,
 )
 from svjis import __version__ as svjis_version
 
@@ -90,6 +92,12 @@ def get_tray_menu(active_item: str, user) -> list:
             'description': _("Projects"),
             'link': reverse(views_projects.projects_list_view) + '?scope=active',
             'active': True if active_item == 'projects' else False,
+        },
+        {
+            'perms': svjis_view_documents,
+            'description': _("Documents"),
+            'link': reverse(views_documents.documents_view),
+            'active': True if active_item == 'documents' else False,
         },
         {
             'perms': svjis_view_admin_menu,
