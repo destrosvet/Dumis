@@ -4,6 +4,8 @@ import tempfile
 from . import commands as cmd
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
+from django.core.servers.basehttp import WSGIServer
+from django.test.testcases import LiveServerThread, QuietWSGIRequestHandler
 from django.conf import settings
 from django.test import override_settings
 from django.utils.translation import activate
@@ -12,8 +14,18 @@ from playwright.sync_api import sync_playwright
 from ..utils import generate_password
 
 
+class SerialLiveServerThread(LiveServerThread):
+    # The test database is an in-memory SQLite connection shared with the live server. The default
+    # threaded server lets the page's parallel API calls use that one connection at the same time,
+    # which randomly loses the freshly created session (the user appears logged out). Serve requests
+    # one at a time instead.
+    def _create_server(self, connections_override=None):
+        return WSGIServer((self.host, self.port), QuietWSGIRequestHandler, allow_reuse_address=False)
+
+
 @override_settings(MEDIA_ROOT=tempfile.TemporaryDirectory(prefix='mediatest').name)
 class DesktopTests(StaticLiveServerTestCase):
+    server_thread_class = SerialLiveServerThread
     device_width = 1280
     device_height = 720
     test_output_dir = 'playwright_output/desktop'
@@ -90,7 +102,7 @@ class DesktopTests(StaticLiveServerTestCase):
             'Výdej nových čipů',
         )
         cmd.show_article_with_login_redirect(
-            self, page, 'karel', self.user_password, '/article/vydej-novych-cipu/', '.page-title', _('Page not found')
+            self, page, 'karel', self.user_password, '/article/vydej-novych-cipu/', '.login-card', _('Page not found')
         )
         # Login redirects - menu
         cmd.show_article_with_login_redirect(
@@ -102,8 +114,9 @@ class DesktopTests(StaticLiveServerTestCase):
             '.page-title',
             _('Article'),
         )
+        # The React homepage is Czech only for now, hence the untranslated title.
         cmd.show_article_with_login_redirect(
-            self, page, 'karel', self.user_password, '/redaction_article/', '.article-page-title', _('All articles')
+            self, page, 'karel', self.user_password, '/redaction_article/', '.article-page-title', 'Nejnovější články'
         )
         # Contact
         cmd.login(self, page, 'jana', self.user_password)

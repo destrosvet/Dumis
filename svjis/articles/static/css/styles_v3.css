@@ -240,7 +240,11 @@ ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
   flex: 1;
   min-width: 0;
   gap: 0.25rem;
+  /* Never let items spill under the search box: scroll horizontally as a last resort. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.tray-nav::-webkit-scrollbar { display: none; }
 .tray-nav__item {
   display: inline-flex;
   align-items: center;
@@ -2030,6 +2034,20 @@ table.sortable thead th.sortable-col.sort-desc::after { content: '\25be'; opacit
    -------------------------------------------------------------------------- */
 
 .hide-on-mobile { }
+
+@media (max-width: 1440px) {
+  .tray-nav { gap: 0; }
+  .tray-nav__item { padding: 0.625rem 0.7rem; }
+  .tray-search { margin-right: 0.75rem; }
+  .tray-search__input { width: 140px; }
+}
+
+/* Between the hamburger breakpoint and full desktop width the items no longer fit on one
+   line next to the search box and user menu: let them wrap onto a second row. */
+@media (max-width: 1180px) and (min-width: 769px) {
+  .tray-nav { flex-wrap: wrap; overflow: visible; }
+  .tray-nav__item { padding: 0.5rem 0.6rem; }
+}
 
 @media (max-width: 1024px) {
   :root { --sidebar-w: 220px; }
