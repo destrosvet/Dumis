@@ -175,7 +175,11 @@ The application runs at the address http://127.0.0.1:8000/. You can stop it by c
 If you want to use different database or setup any other parameters modify local settings file `./svjis2-data/local_settings.py`.
 
 > [!NOTE]
-> By default application in container runs with `DEBUG = True`. If you want to run application in production edit `./svjis2-data/local_settings.py` file and override at least `SECRET_KEY`, `ALLOWED_HOSTS` and set `DEBUG = False`. You will aslo need `Nginx` or `Apache` reverse proxy which will be serving static files and will take care about tls certificate.
+> By default application in container runs with `DEBUG = True`. If you want to run application in production edit `./svjis2-data/local_settings.py` file and override at least `SECRET_KEY`, `ALLOWED_HOSTS` and set `DEBUG = False`. You will also need `Nginx` or `Apache` reverse proxy which will be serving static files and will take care about tls certificate.
+
+### Updating
+
+The `destrosvet/dumis:latest` image on Docker Hub is rebuilt and pushed by the *Build Docker Image* GitHub Actions workflow on every push to `master`. To update a running instance, pull the new image and recreate the container (`docker compose pull && docker compose up -d`, or *Redeploy* in Coolify). Data in `./svjis2-data` and in the Postgres volume is kept.
 
 ## 5 Troubleshooting
 
