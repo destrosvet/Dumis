@@ -6,6 +6,7 @@ Information system for homeowners' associations (SVJ). :house_with_garden:
 
 > [!IMPORTANT]
 > **Dumis is based on, and licensed under the same terms as, [SVJIS](https://github.com/svjis/svjis2)** (GPL-3.0-or-later, see [LICENSE](LICENSE)). It was forked and renamed from SVJIS2 in August 2026, and is not a light customization: the visual design and a good part of the functional base have been reworked and extended since. On top of everything SVJIS already provides, Dumis adds:
+> - a **document register for the board**: contracts, revisions, financial statements and minutes with counterparties, validity and notice-period tracking, review dates and diacritics-insensitive search
 > - a **cadastre extract (PDF) importer** that reads a "Výpis z katastru nemovitostí", proposes building units and owners for review, and checks that each unit's ownership shares add up to 1/1 before anything is created
 > - a small **admin REST API** for creating units, owners and unit/owner assignments, the first step of an API-first admin
 > - a **React-based homepage**, served from the same REST API, replacing the old server-rendered boxes
@@ -52,6 +53,13 @@ Dumis is a CMS for Homeowners' Associations. It gives an SVJ a single place to p
 - User and group management with granular, per-feature permissions
 - Configurable e-mail templates for system notifications, with a background sending queue
 - A small admin REST API for creating units, owners and unit/owner assignments
+
+### :file_folder: Documents
+- A register of the board's documents: contracts and supplies, revisions and inspections, finance, assembly minutes, legal and technical documents (categories are seeded and configurable)
+- Each document has a counterparty, reference number, validity, notice period, review dates, tags, a responsible person and any number of files
+- Status is computed from the last day to give notice or the next review date (valid / needs attention / overdue / archived)
+- Search across titles, numbers, counterparties, tags and file names, without needing diacritics
+- Files are served only to users with the Documents permission; a React page fed by the REST API
 
 ### :bust_in_silhouette: Personal settings
 - Profile editing, password change, interface language switch
