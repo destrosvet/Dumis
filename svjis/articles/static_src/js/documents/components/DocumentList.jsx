@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../../api.js'
 import { navigate } from '../router.js'
-import { actionLabel, formatDate, STATUS_LABELS } from '../format.js'
+import { actionLabel, formatDate, relativeDays, STATUS_LABELS } from '../format.js'
 import { CategoryBadge, StatusBadge, TagBadges } from './Badges.jsx'
 import Paginator from '../../homepage/components/Paginator.jsx'
 
@@ -168,7 +168,18 @@ export default function DocumentList({ params, lookups, canEdit }) {
 
       {error && <p className="alert alert-warning">Nepodařilo se načíst dokumenty.</p>}
       {!error && !data && <p>Načítání…</p>}
-      {data && data.results.length === 0 && <p>Žádné dokumenty neodpovídají zadání.</p>}
+      {data && data.results.length === 0 && (
+        <div className="doc-empty">
+          {params.toString() ? 'Žádné dokumenty neodpovídají zadání.' : 'Zatím tu nejsou žádné dokumenty.'}
+          {canEdit && (
+            <div style={{ marginTop: '0.75rem' }}>
+              <a href={newLink} className="btn--primary">
+                Přidat první dokument
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {data && data.results.length > 0 && (
         <div className="table-wrapper">
@@ -200,10 +211,11 @@ export default function DocumentList({ params, lookups, canEdit }) {
                   <td className="hide-on-mobile">{d.counterparty ? d.counterparty.name : ''}</td>
                   <td>
                     {d.action_date && (
-                      <>
-                        <div className="form-hint">{actionLabel(d.category)}</div>
+                      <span className="doc-when">
+                        <small>{actionLabel(d.category)}</small>
                         {formatDate(d.action_date)}
-                      </>
+                        {!d.archived && <small>{relativeDays(d.action_date)}</small>}
+                      </span>
                     )}
                   </td>
                   <td>

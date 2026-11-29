@@ -10,7 +10,9 @@ from django.db.models import Count, Q
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from rest_framework import generics, serializers, status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, BasePermission
@@ -360,6 +362,8 @@ class DocumentFileDetailAPIView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+# Same-origin framing is allowed so the SPA can show PDFs in its built-in preview.
+@method_decorator(xframe_options_sameorigin, name='dispatch')
 class DocumentFileDownloadAPIView(APIView):
     permission_classes = [DocumentPermission]
 
@@ -395,11 +399,32 @@ class CounterpartyDetailAPIView(generics.RetrieveUpdateAPIView):
     queryset = models.Counterparty.objects.all()
 
 
-class DocumentTagListAPIView(generics.ListAPIView):
+class TagCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Tag
+        fields = ['id', 'name', 'color']
+        read_only_fields = ['color']
+
+    def validate_name(self, value):
+        return value.strip()
+
+
+class DocumentTagListAPIView(generics.ListCreateAPIView):
+    """Tags for the document form; editors create new ones inline (an existing name is returned, not duplicated)."""
+
     permission_classes = [DocumentPermission]
-    serializer_class = TagSlimSerializer
     pagination_class = None
     queryset = models.Tag.objects.all()
+
+    def get_serializer_class(self):
+        return TagCreateSerializer if self.request.method == 'POST' else TagSlimSerializer
+
+    def create(self, request, *args, **kwargs):
+        name = str(request.data.get('name', '')).strip()
+        existing = models.Tag.objects.filter(name__iexact=name).first() if name else None
+        if existing:
+            return Response(TagSlimSerializer(existing).data, status=status.HTTP_200_OK)
+        return super().create(request, *args, **kwargs)
 
 
 class DocumentUserListAPIView(generics.ListAPIView):

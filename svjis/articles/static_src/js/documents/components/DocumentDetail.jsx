@@ -1,75 +1,52 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../../api.js'
 import { navigate } from '../router.js'
-import { actionLabel, formatAmount, formatDate, formatSize, userName } from '../format.js'
+import { actionLabel, formatAmount, formatDate, formatSize, relativeDays, STATUS_COLORS, userName } from '../format.js'
+import { toQueueItems, uploadQueue } from '../upload.js'
 import { CategoryBadge, StatusBadge, TagBadges } from './Badges.jsx'
+import Dropzone from './Dropzone.jsx'
+import UploadList from './UploadList.jsx'
+import FilePreview, { isPreviewable } from './FilePreview.jsx'
+import { CalendarIcon, DownloadIcon, EyeIcon, FileIcon, TrashIcon } from './Icons.jsx'
 
-function Row({ label, children }) {
+function Fact({ label, children }) {
   if (children === null || children === undefined || children === '' || children === false) return null
   return (
-    <tr>
-      <th>{label}</th>
-      <td>{children}</td>
-    </tr>
-  )
-}
-
-function FileUpload({ documentId, onUploaded }) {
-  const [file, setFile] = useState(null)
-  const [description, setDescription] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (!file) return
-    const body = new FormData()
-    body.append('file', file)
-    body.append('description', description)
-    setBusy(true)
-    setError(null)
-    apiFetch(`documents/${documentId}/files/`, { method: 'POST', body })
-      .then(() => {
-        setFile(null)
-        setDescription('')
-        e.target.reset()
-        onUploaded()
-      })
-      .catch((err) => setError(err.data?.file?.[0] || 'Nahrání souboru se nezdařilo.'))
-      .finally(() => setBusy(false))
-  }
-
-  return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
-      <input type="file" className="common-input" style={{ flex: '1 1 14rem' }} onChange={(e) => setFile(e.target.files[0] || null)} />
-      <input
-        type="text"
-        className="common-input"
-        style={{ flex: '1 1 12rem' }}
-        placeholder="Popis (např. Dodatek č. 2)"
-        maxLength={100}
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-      <button type="submit" className="btn--primary" disabled={!file || busy}>
-        {busy ? 'Nahrávám…' : 'Nahrát'}
-      </button>
-      {error && <p className="form-error" style={{ width: '100%' }}>{error}</p>}
-    </form>
+    <div className="doc-fact">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 
 export default function DocumentDetail({ documentId, canEdit }) {
   const [doc, setDoc] = useState(null)
   const [error, setError] = useState(null)
+  const [queue, setQueue] = useState([])
+  const [uploading, setUploading] = useState(false)
+  const [preview, setPreview] = useState(null)
 
   function load() {
-    apiFetch(`documents/${documentId}/`)
+    return apiFetch(`documents/${documentId}/`)
       .then(setDoc)
       .catch((err) => setError(err))
   }
 
-  useEffect(load, [documentId])
+  useEffect(() => {
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [documentId])
+
+  async function handleFiles(files) {
+    const items = toQueueItems(files)
+    setQueue((current) => [...current.filter((i) => i.status !== 'done'), ...items])
+    setUploading(true)
+    await uploadQueue(documentId, items, setQueue)
+    setUploading(false)
+    await load()
+    // Successful uploads now show in the file list; keep only failures in the queue.
+    setQueue((current) => current.filter((i) => i.status !== 'done'))
+  }
 
   function setArchived(archived) {
     apiFetch(`documents/${documentId}/`, { method: 'PATCH', body: JSON.stringify({ archived }) }).then(setDoc)
@@ -102,142 +79,183 @@ export default function DocumentDetail({ documentId, canEdit }) {
   }
 
   const cp = doc.counterparty
+  const label = actionLabel(doc.category)
 
   return (
-    <section className="main-content">
-      <p>
-        <a href="#/" onClick={(e) => { if (window.history.length > 1) { e.preventDefault(); window.history.back() } }}>
+    <section className="main-content doc-app">
+      <p className="doc-back">
+        <a
+          href="#/"
+          onClick={(e) => {
+            if (window.history.length > 1) {
+              e.preventDefault()
+              window.history.back()
+            }
+          }}
+        >
           ← Zpět na seznam
         </a>
       </p>
-      <h1 className="page-title">{doc.title}</h1>
-      <p>
-        <CategoryBadge category={doc.category} /> <StatusBadge status={doc.status} /> <TagBadges tags={doc.tags} />
-      </p>
 
-      {canEdit && (
-        <div className="detail-actions">
-          <a className="btn--primary btn--sm" href={`#/doc/${doc.id}/edit`}>
-            Upravit
-          </a>
-          {doc.archived ? (
-            <button type="button" className="btn--secondary btn--sm" onClick={() => setArchived(false)}>
-              Obnovit z archivu
+      <header className="doc-detail-header">
+        <div>
+          <div className="doc-detail-header__badges">
+            <CategoryBadge category={doc.category} /> <StatusBadge status={doc.status} />
+          </div>
+          <h1 className="page-title">{doc.title}</h1>
+          <p className="doc-muted">
+            {[cp && cp.name, doc.reference_number && `č. ${doc.reference_number}`].filter(Boolean).join(' · ')}
+          </p>
+          <TagBadges tags={doc.tags} />
+        </div>
+        {canEdit && (
+          <div className="doc-detail-header__actions">
+            <a className="btn--primary btn--sm" href={`#/doc/${doc.id}/edit`}>
+              Upravit
+            </a>
+            <button type="button" className="btn--secondary btn--sm" onClick={() => setArchived(!doc.archived)}>
+              {doc.archived ? 'Obnovit z archivu' : 'Archivovat'}
             </button>
-          ) : (
-            <button type="button" className="btn--secondary btn--sm" onClick={() => setArchived(true)}>
-              Archivovat
+            <button type="button" className="btn--ghost btn--sm doc-danger" onClick={handleDelete}>
+              Smazat
             </button>
-          )}
-          <button type="button" className="btn--danger btn--sm" onClick={handleDelete}>
-            Smazat
-          </button>
+          </div>
+        )}
+      </header>
+
+      {doc.action_date && !doc.archived && (
+        <div className={`doc-deadline tone-${STATUS_COLORS[doc.status]}`}>
+          <CalendarIcon />
+          <div>
+            <strong>
+              {label} {formatDate(doc.action_date)}
+            </strong>
+            <span> · {relativeDays(doc.action_date)}</span>
+            {doc.auto_renewal && <div className="doc-muted">Smlouva se automaticky prodlužuje, pokud ji nevypovíte.</div>}
+          </div>
         </div>
       )}
 
-      <div className="edit-layout">
-        <div className="edit-main">
-          {doc.description && <p style={{ whiteSpace: 'pre-line' }}>{doc.description}</p>}
-
-          <h2 className="comment-title">Soubory</h2>
-          {doc.files.length === 0 && <p>Zatím žádné soubory.</p>}
-          {doc.files.length > 0 && (
-            <div className="table-wrapper">
-              <table className="list full-width">
-                <thead>
-                  <tr>
-                    <th>Soubor</th>
-                    <th className="hide-on-mobile">Velikost</th>
-                    <th className="hide-on-mobile">Nahráno</th>
-                    {canEdit && <th>&nbsp;</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {doc.files.map((f) => (
-                    <tr key={f.id}>
-                      <td>
-                        <a href={f.download_url} target="_blank" rel="noopener">
-                          {f.description || f.basename}
-                        </a>
-                        {f.description && <div className="form-hint">{f.basename}</div>}
-                      </td>
-                      <td className="hide-on-mobile">{formatSize(f.size)}</td>
-                      <td className="hide-on-mobile">
-                        {formatDate(f.uploaded_date)}
-                        {f.uploaded_by && <div className="form-hint">{userName(f.uploaded_by)}</div>}
-                      </td>
-                      {canEdit && (
-                        <td>
-                          <a href={`${f.download_url}?download=1`}>Stáhnout</a>{' '}
-                          <button type="button" className="btn--ghost btn--sm" onClick={() => handleDeleteFile(f)}>
-                            Smazat
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {canEdit && <FileUpload documentId={doc.id} onUploaded={load} />}
-        </div>
-
-        <div className="edit-sidebar">
-          <div className="card">
-            <div className="card__header card__header--light">Údaje</div>
-            <div className="card__body">
-              <table className="detail no-border sidebar-fields">
-                <tbody>
-                  <Row label="Číslo">{doc.reference_number}</Row>
-                  <Row label="Protistrana">
-                    {cp && (
-                      <>
-                        <a href={`#/?counterparty=${cp.id}`}>{cp.name}</a>
-                        {cp.registration_no && <div className="form-hint">IČO {cp.registration_no}</div>}
-                        {cp.contact_person && <div className="form-hint">{cp.contact_person}</div>}
-                        {cp.phone && <div className="form-hint">{cp.phone}</div>}
-                        {cp.email && (
-                          <div className="form-hint">
-                            <a href={`mailto:${cp.email}`}>{cp.email}</a>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </Row>
-                  <Row label={actionLabel(doc.category)}>{doc.action_date && <strong>{formatDate(doc.action_date)}</strong>}</Row>
-                  <Row label="Vystaveno">{formatDate(doc.issued_date)}</Row>
-                  <Row label="Platnost od">{formatDate(doc.valid_from)}</Row>
-                  <Row label="Platnost do">
-                    {doc.valid_to ? formatDate(doc.valid_to) : doc.category.tracking === 'validity' && 'doba neurčitá'}
-                  </Row>
-                  <Row label="Výpovědní lhůta">{doc.notice_period_days ? `${doc.notice_period_days} dní` : ''}</Row>
-                  <Row label="Prolongace">{doc.auto_renewal && 'automatická'}</Row>
-                  <Row label="Poslední revize">{formatDate(doc.last_review_date)}</Row>
-                  <Row label="Interval revize">{doc.review_interval_months ? `${doc.review_interval_months} měs.` : ''}</Row>
-                  <Row label="Částka / rok">{formatAmount(doc.annual_amount)}</Row>
-                  <Row label="Odpovídá">{userName(doc.responsible_user)}</Row>
-                  <Row label="Nahrazuje">
-                    {doc.supersedes && <a href={`#/doc/${doc.supersedes.id}`}>{doc.supersedes.title}</a>}
-                  </Row>
-                  <Row label="Nahrazeno">
-                    {doc.superseded_by.length > 0 &&
-                      doc.superseded_by.map((s) => (
-                        <div key={s.id}>
-                          <a href={`#/doc/${s.id}`}>{s.title}</a>
+      <div className="doc-detail-layout">
+        <div className="doc-detail-main">
+          <section className="doc-card">
+            <header className="doc-card__header">
+              <h2>
+                Soubory <span className="doc-muted">({doc.files.length})</span>
+              </h2>
+            </header>
+            <div className="doc-card__body">
+              {doc.files.length === 0 && !canEdit && <p className="doc-muted">Zatím žádné soubory.</p>}
+              {doc.files.length > 0 && (
+                <ul className="doc-file-list">
+                  {doc.files.map((f) => {
+                    const previewable = isPreviewable(f.basename)
+                    return (
+                      <li key={f.id} className="doc-file">
+                        <button
+                          type="button"
+                          className="doc-file__main"
+                          onClick={() => (previewable ? setPreview(f) : (window.location.href = `${f.download_url}?download=1`))}
+                          title={previewable ? 'Zobrazit náhled' : 'Stáhnout'}
+                        >
+                          <FileIcon name={f.basename} />
+                          <span className="doc-file__text">
+                            <span className="doc-file__name">{f.description || f.basename}</span>
+                            <span className="doc-muted">
+                              {f.description ? `${f.basename} · ` : ''}
+                              {formatSize(f.size)} · {formatDate(f.uploaded_date)}
+                              {f.uploaded_by ? ` · ${userName(f.uploaded_by)}` : ''}
+                            </span>
+                          </span>
+                        </button>
+                        <div className="doc-file__actions">
+                          {previewable && (
+                            <button type="button" className="doc-icon-btn" title="Náhled" onClick={() => setPreview(f)}>
+                              <EyeIcon />
+                            </button>
+                          )}
+                          <a className="doc-icon-btn" title="Stáhnout" href={`${f.download_url}?download=1`}>
+                            <DownloadIcon />
+                          </a>
+                          {canEdit && (
+                            <button type="button" className="doc-icon-btn doc-danger" title="Smazat" onClick={() => handleDeleteFile(f)}>
+                              <TrashIcon />
+                            </button>
+                          )}
                         </div>
-                      ))}
-                  </Row>
-                  <Row label="Vložil">
-                    {doc.created_by && `${userName(doc.created_by)}, ${formatDate(doc.created_date)}`}
-                  </Row>
-                  <Row label="Změněno">{formatDate(doc.updated_date)}</Row>
-                </tbody>
-              </table>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {canEdit && (
+                <>
+                  <Dropzone onFiles={handleFiles} compact={doc.files.length > 0} disabled={uploading} />
+                  <UploadList items={queue} busy={uploading} onChange={() => {}} onRemove={(id) => setQueue((q) => q.filter((i) => i.id !== id))} />
+                </>
+              )}
             </div>
-          </div>
+          </section>
+
+          {doc.description && (
+            <section className="doc-card">
+              <header className="doc-card__header">
+                <h2>Poznámka</h2>
+              </header>
+              <div className="doc-card__body" style={{ whiteSpace: 'pre-line' }}>
+                {doc.description}
+              </div>
+            </section>
+          )}
         </div>
+
+        <aside className="doc-card doc-detail-side">
+          <header className="doc-card__header">
+            <h2>Údaje</h2>
+          </header>
+          <dl className="doc-card__body doc-facts">
+            <Fact label="Protistrana">
+              {cp && (
+                <>
+                  <a href={`#/?counterparty=${cp.id}`}>{cp.name}</a>
+                  {cp.registration_no && <div className="doc-muted">IČO {cp.registration_no}</div>}
+                  {cp.contact_person && <div className="doc-muted">{cp.contact_person}</div>}
+                  {cp.phone && <div className="doc-muted">{cp.phone}</div>}
+                  {cp.email && (
+                    <div>
+                      <a href={`mailto:${cp.email}`}>{cp.email}</a>
+                    </div>
+                  )}
+                </>
+              )}
+            </Fact>
+            <Fact label="Číslo">{doc.reference_number}</Fact>
+            <Fact label="Vystaveno">{formatDate(doc.issued_date)}</Fact>
+            <Fact label="Platnost">
+              {(doc.valid_from || doc.valid_to) &&
+                `${doc.valid_from ? formatDate(doc.valid_from) : '…'} – ${doc.valid_to ? formatDate(doc.valid_to) : 'neurčito'}`}
+            </Fact>
+            <Fact label="Výpovědní lhůta">{doc.notice_period_days ? `${doc.notice_period_days} dní` : ''}</Fact>
+            <Fact label="Poslední revize">{formatDate(doc.last_review_date)}</Fact>
+            <Fact label="Interval revize">{doc.review_interval_months ? `${doc.review_interval_months} měsíců` : ''}</Fact>
+            <Fact label="Částka za rok">{formatAmount(doc.annual_amount)}</Fact>
+            <Fact label="Odpovídá">{userName(doc.responsible_user)}</Fact>
+            <Fact label="Nahrazuje">{doc.supersedes && <a href={`#/doc/${doc.supersedes.id}`}>{doc.supersedes.title}</a>}</Fact>
+            <Fact label="Nahrazeno">
+              {doc.superseded_by.length > 0 &&
+                doc.superseded_by.map((s) => (
+                  <div key={s.id}>
+                    <a href={`#/doc/${s.id}`}>{s.title}</a>
+                  </div>
+                ))}
+            </Fact>
+            <Fact label="Vložil">{doc.created_by && `${userName(doc.created_by)}, ${formatDate(doc.created_date)}`}</Fact>
+            <Fact label="Změněno">{formatDate(doc.updated_date)}</Fact>
+          </dl>
+        </aside>
       </div>
+
+      {preview && <FilePreview file={preview} onClose={() => setPreview(null)} />}
     </section>
   )
 }
