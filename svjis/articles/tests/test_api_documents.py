@@ -130,6 +130,25 @@ class DocumentCrudTest(DocumentAPITestBase):
         self.assertEqual(response.status_code, 201, response.content)
         self.assertTrue(Counterparty.objects.filter(name='O2 Czech Republic').exists())
 
+    def test_create_tag_inline_reuses_existing_name(self):
+        response = self.client.post(
+            reverse('api_document_tag_list'), {'name': ' Kotelna '}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()['name'], 'Kotelna')
+        again = self.client.post(
+            reverse('api_document_tag_list'), {'name': 'kotelna'}, content_type='application/json'
+        )
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(again.json()['id'], response.json()['id'])
+        self.assertEqual(Tag.objects.filter(name__iexact='kotelna').count(), 1)
+
+    def test_reader_cannot_create_tag(self):
+        self.client.logout()
+        self.client.login(username='reader', password='pwd')
+        response = self.client.post(reverse('api_document_tag_list'), {'name': 'X'}, content_type='application/json')
+        self.assertEqual(response.status_code, 403)
+
     def test_responsible_user_list_contains_only_document_users(self):
         names = [u['last_name'] for u in self.client.get(reverse('api_document_user_list')).json()]
         self.assertIn('Editorová', names)
@@ -160,6 +179,7 @@ class DocumentFileTest(DocumentAPITestBase):
         download = self.client.get(file_data['download_url'])
         self.assertEqual(download.status_code, 200)
         self.assertEqual(b''.join(download.streaming_content), b'%PDF-1.4 test')
+        self.assertEqual(download.headers['X-Frame-Options'], 'SAMEORIGIN')
 
         response = self.client.delete(
             reverse('api_document_file_detail', kwargs={'pk': self.document.pk, 'file_id': file_data['id']})
