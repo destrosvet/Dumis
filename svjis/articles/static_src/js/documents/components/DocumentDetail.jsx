@@ -3,6 +3,8 @@ import { apiFetch } from '../../api.js'
 import { navigate } from '../router.js'
 import { actionLabel, formatAmount, formatDate, formatSize, userName } from '../format.js'
 import { CategoryBadge, StatusBadge, TagBadges } from './Badges.jsx'
+import FileDropzone from './FileDropzone.jsx'
+import { makeUploadItem, uploadQueue } from '../upload.js'
 
 function Row({ label, children }) {
   if (children === null || children === undefined || children === '' || children === false) return null
@@ -15,47 +17,37 @@ function Row({ label, children }) {
 }
 
 function FileUpload({ documentId, onUploaded }) {
-  const [file, setFile] = useState(null)
-  const [description, setDescription] = useState('')
+  const [items, setItems] = useState([])
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (!file) return
-    const body = new FormData()
-    body.append('file', file)
-    body.append('description', description)
+  function update(key, patch) {
+    setItems((current) => current.map((item) => (item.key === key ? { ...item, ...patch } : item)))
+  }
+
+  // Dropped files upload straight away; finished ones disappear into the table above.
+  async function handleAdd(files) {
+    const added = files.map(makeUploadItem)
+    setItems((current) => [...current, ...added])
     setBusy(true)
-    setError(null)
-    apiFetch(`documents/${documentId}/files/`, { method: 'POST', body })
-      .then(() => {
-        setFile(null)
-        setDescription('')
-        e.target.reset()
-        onUploaded()
-      })
-      .catch((err) => setError(err.data?.file?.[0] || 'Nahrání souboru se nezdařilo.'))
-      .finally(() => setBusy(false))
+    await uploadQueue(documentId, added, update)
+    setBusy(false)
+    setItems((current) => current.filter((item) => item.status !== 'done'))
+    onUploaded()
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
-      <input type="file" className="common-input" style={{ flex: '1 1 14rem' }} onChange={(e) => setFile(e.target.files[0] || null)} />
-      <input
-        type="text"
-        className="common-input"
-        style={{ flex: '1 1 12rem' }}
-        placeholder="Popis (např. Dodatek č. 2)"
-        maxLength={100}
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
+    <div style={{ marginTop: '1rem' }}>
+      <FileDropzone
+        items={items}
+        onAdd={handleAdd}
+        onChange={update}
+        onRemove={(key) => setItems((current) => current.filter((item) => item.key !== key))}
+        disabled={busy}
+        title="Přidat soubory – přetáhněte je sem"
+        hint="nahrají se hned, můžete jich vybrat více"
+        showDescription={false}
       />
-      <button type="submit" className="btn--primary" disabled={!file || busy}>
-        {busy ? 'Nahrávám…' : 'Nahrát'}
-      </button>
-      {error && <p className="form-error" style={{ width: '100%' }}>{error}</p>}
-    </form>
+    </div>
   )
 }
 

@@ -1,3 +1,4 @@
+import './documents.css'
 import { createRoot } from 'react-dom/client'
 import DocumentsApp from './DocumentsApp.jsx'
 
