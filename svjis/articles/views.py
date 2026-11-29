@@ -146,7 +146,9 @@ def article_view(request, slug):
         group_list.insert(0, gt("Visible for all"))
 
     visible_article_ids = list(
-        models.Article.objects.filter(get_article_filter(request.user)).exclude(pk=article.pk).values_list('id', flat=True)
+        models.Article.objects.filter(get_article_filter(request.user))
+        .exclude(pk=article.pk)
+        .values_list('id', flat=True)
     )
 
     menu_chain = []
