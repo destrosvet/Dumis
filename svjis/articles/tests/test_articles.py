@@ -272,9 +272,7 @@ class RedactionArticleListTest(ArticleDataMixin, TestCase):
 
     def test_hide_and_delete_require_permission(self):
         self.client.login(username='peter', password=self.u_peter_password)
-        self.assertEqual(
-            self.client.get(reverse('redaction_article')).status_code, 302
-        )
+        self.assertEqual(self.client.get(reverse('redaction_article')).status_code, 302)
         self.assertEqual(
             self.client.get(reverse('redaction_article_hide', kwargs={'pk': self.article_for_all.pk})).status_code,
             302,
@@ -300,9 +298,7 @@ class RedactionListsTest(ArticleDataMixin, TestCase):
             ending_date=date(2026, 2, 1),
             published=True,
         )
-        cls.menu_child = models.ArticleMenu.objects.create(
-            description="Child menu", hide=False, parent=cls.menu_docs
-        )
+        cls.menu_child = models.ArticleMenu.objects.create(description="Child menu", hide=False, parent=cls.menu_docs)
         cls.menu_grandchild = models.ArticleMenu.objects.create(
             description="Grandchild menu", hide=False, parent=cls.menu_child
         )

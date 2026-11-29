@@ -20,10 +20,10 @@ dependencies = [
   "pillow>=12.3.0",
   "psycopg>=3.3.4",
 ]
+urls."Based on" = "https://svjis.github.io/"
 urls.Homepage = "https://dumis.cz"
 urls.Issues = "https://github.com/destrosvet/dumis/issues"
 urls.Repository = "https://github.com/destrosvet/dumis"
-urls."Based on" = "https://svjis.github.io/"
 
 [dependency-groups]
 dev = [
