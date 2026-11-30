@@ -273,3 +273,102 @@ class DocumentHelpersTest(TestCase):
     def test_add_months_clamps_day(self):
         self.assertEqual(add_months(date(2026, 1, 31), 1), date(2026, 2, 28))
         self.assertEqual(add_months(date(2026, 11, 15), 14), date(2028, 1, 15))
+
+
+class DocumentCategoryManagementTest(DocumentAPITestBase):
+    def setUp(self):
+        super().setUp()
+        self.client.login(username='editor', password='pwd')
+
+    def test_reader_cannot_manage_categories(self):
+        self.client.logout()
+        self.client.login(username='reader', password='pwd')
+        response = self.client.post(
+            reverse('api_document_category_list'), {'name': 'Nová'}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 403)
+        response = self.client.delete(reverse('api_document_category_detail', args=[self.finance.pk]))
+        self.assertEqual(response.status_code, 403)
+
+    def test_create_goes_to_end_and_rejects_duplicate_name(self):
+        response = self.client.post(
+            reverse('api_document_category_list'),
+            {'name': '  Energie ', 'color': 'orange', 'tracking': 'validity'},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()['name'], 'Energie')
+        last_order = DocumentCategory.objects.exclude(name='Energie').order_by('-order').first().order
+        self.assertGreater(response.json()['order'], last_order)
+
+        response = self.client.post(
+            reverse('api_document_category_list'), {'name': 'energie'}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('name', response.json())
+
+    def test_rename_and_interval_only_for_review(self):
+        url = reverse('api_document_category_detail', args=[self.finance.pk])
+        response = self.client.patch(
+            url, {'name': 'Účetnictví', 'default_review_interval_months': 12}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.finance.refresh_from_db()
+        self.assertEqual(self.finance.name, 'Účetnictví')
+        self.assertIsNone(self.finance.default_review_interval_months)
+
+    def test_delete_only_empty_category(self):
+        Document.objects.create(title='Závěrka 2025', category=self.finance, archived=True)
+        response = self.client.delete(reverse('api_document_category_detail', args=[self.finance.pk]))
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(DocumentCategory.objects.filter(pk=self.finance.pk).exists())
+
+        empty = DocumentCategory.objects.create(name='Prázdná')
+        response = self.client.delete(reverse('api_document_category_detail', args=[empty.pk]))
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(DocumentCategory.objects.filter(pk=empty.pk).exists())
+
+    def test_reorder(self):
+        ids = list(DocumentCategory.objects.order_by('order').values_list('pk', flat=True))
+        ids.reverse()
+        response = self.client.post(
+            reverse('api_document_category_reorder'), {'ids': ids}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual([c['id'] for c in response.json()], ids)
+
+        response = self.client.post(
+            reverse('api_document_category_reorder'), {'ids': [ids[0], ids[0]]}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_hidden_category_rejects_new_documents_but_keeps_existing(self):
+        existing = Document.objects.create(title='Stará smlouva', category=self.finance)
+        self.finance.hidden = True
+        self.finance.save()
+
+        response = self.client.post(
+            reverse('api_document_list'),
+            {'title': 'Nová', 'category': self.finance.pk},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('category', response.json())
+
+        response = self.client.patch(
+            reverse('api_document_detail', args=[existing.pk]),
+            {'title': 'Stará smlouva (upraveno)', 'category': self.finance.pk},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_side_menu_hides_empty_hidden_category_and_links_management(self):
+        self.finance.hidden = True
+        self.finance.save()
+        response = self.client.get(reverse('documents'))
+        self.assertNotContains(response, f'category={self.finance.pk}"')
+        self.assertContains(response, '#/categories')
+
+        self.client.logout()
+        self.client.login(username='reader', password='pwd')
+        self.assertNotContains(self.client.get(reverse('documents')), '#/categories')

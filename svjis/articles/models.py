@@ -936,6 +936,8 @@ class DocumentCategory(models.Model):
     default_review_interval_months = models.PositiveSmallIntegerField(
         _("Default review interval (months)"), null=True, blank=True
     )
+    # A hidden category is no longer offered for new documents; its existing documents stay searchable.
+    hidden = models.BooleanField(_("Hidden"), default=False)
 
     def __str__(self):
         return self.name

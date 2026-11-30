@@ -138,3 +138,29 @@ textarea.doc-input { resize: vertical; }
 .doc-when { display: flex; flex-direction: column; }
 .doc-when small { font-size: 0.72rem; color: var(--slate-500); }
 .doc-empty { padding: 2.5rem 1rem; text-align: center; color: var(--slate-500); border: 2px dashed var(--slate-200); border-radius: var(--doc-radius, 12px); }
+
+/* Category management */
+.doc-cat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; max-width: 960px; }
+.doc-cat-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.85rem 0.6rem 0.4rem; background: #fff; border: 1px solid var(--slate-200); border-left: 4px solid var(--c); border-radius: 10px; }
+.doc-cat-row.is-hidden { background: var(--slate-50); }
+.doc-cat-row.is-hidden .doc-cat-row__name { color: var(--slate-500); }
+.doc-cat-row__order { display: flex; flex-direction: column; }
+.doc-cat-row__order .doc-icon-btn { width: 26px; height: 18px; font-size: 0.6rem; }
+.doc-cat-row__order .doc-icon-btn:disabled { opacity: 0.25; cursor: default; background: none; }
+.doc-cat-row__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+.doc-cat-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.doc-cat-row__name { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
+.doc-cat-row__actions { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+.doc-cat-row__actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.doc-cat-list__editing { margin: 0.25rem 0; }
+.doc-cat-editor { max-width: 720px; }
+.doc-cat-editor__interval { max-width: 16rem; }
+.doc-cat-editor__actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.doc-swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.doc-swatch { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--c); box-shadow: 0 0 0 1px var(--slate-200); cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.doc-swatch:hover { transform: scale(1.08); }
+.doc-swatch.is-selected { box-shadow: 0 0 0 2px var(--c); }
+@media (max-width: 640px) {
+  .doc-cat-row { flex-wrap: wrap; }
+  .doc-cat-row__actions { width: 100%; justify-content: flex-end; }
+}

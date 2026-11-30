@@ -2272,6 +2272,30 @@ msgstr "Tất cả tài liệu"
 msgid "Archive"
 msgstr "Lưu trữ"
 
+msgid "Hidden"
+msgstr "Ẩn"
+
+msgid "A category with this name already exists."
+msgstr "Danh mục có tên này đã tồn tại."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "Danh mục vẫn còn tài liệu. Hãy chuyển chúng sang nơi khác hoặc ẩn danh mục."
+
+msgid "Expected a list of category ids."
+msgstr "Cần danh sách ID danh mục."
+
+msgid "Unknown or duplicate category id."
+msgstr "ID danh mục không xác định hoặc bị trùng."
+
+msgid "This category is hidden."
+msgstr "Danh mục này đã bị ẩn."
+
+msgid "Manage categories"
+msgstr "Quản lý danh mục"
+
+msgid "This field may not be blank."
+msgstr "Trường này không được để trống."
+
 #~ msgid "Vote"
 #~ msgstr "Bỏ phiếu"
 

@@ -208,7 +208,8 @@ export default function DocumentForm({ documentId, lookups, onLookupsChanged, in
 
           <Field label="Kategorie" error={errors.category} wide>
             <div className="doc-category-picker" role="radiogroup">
-              {lookups.categories.map((c) => (
+              {/* Hidden categories take no new documents; a document already in one keeps it selectable. */}
+              {lookups.categories.filter((c) => !c.hidden || String(c.id) === String(form.category)).map((c) => (
                 <button
                   type="button"
                   key={c.id}

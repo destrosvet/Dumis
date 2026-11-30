@@ -48,10 +48,39 @@ class DocumentPermission(BasePermission):
 
 class DocumentCategorySerializer(serializers.ModelSerializer):
     documents_count = serializers.IntegerField(read_only=True, required=False)
+    archived_count = serializers.IntegerField(read_only=True, required=False)
 
     class Meta:
         model = models.DocumentCategory
-        fields = ['id', 'name', 'order', 'color', 'tracking', 'default_review_interval_months', 'documents_count']
+        fields = [
+            'id',
+            'name',
+            'order',
+            'color',
+            'tracking',
+            'default_review_interval_months',
+            'hidden',
+            'documents_count',
+            'archived_count',
+        ]
+
+    def validate_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError(_("This field may not be blank."))
+        others = models.DocumentCategory.objects.filter(name__iexact=value)
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError(_("A category with this name already exists."))
+        return value
+
+    def validate(self, attrs):
+        tracking = attrs.get('tracking', getattr(self.instance, 'tracking', models.DocumentCategory.TRACKING_NONE))
+        if tracking != models.DocumentCategory.TRACKING_REVIEW:
+            # The default interval only makes sense for categories that track periodic reviews.
+            attrs['default_review_interval_months'] = None
+        return attrs
 
 
 class CounterpartySerializer(serializers.ModelSerializer):
@@ -179,6 +208,12 @@ class DocumentDetailSerializer(serializers.ModelSerializer):
             'updated_date',
         ]
         read_only_fields = ['created_date', 'updated_date']
+
+    def validate_category(self, value):
+        # A hidden category can keep its documents, but nothing new is filed into it.
+        if value.hidden and getattr(self.instance, 'category_id', None) != value.pk:
+            raise serializers.ValidationError(_("This category is hidden."))
+        return value
 
     def validate(self, attrs):
         valid_from = attrs.get('valid_from', getattr(self.instance, 'valid_from', None))
@@ -375,15 +410,68 @@ class DocumentFileDownloadAPIView(APIView):
         )
 
 
-class DocumentCategoryListAPIView(generics.ListAPIView):
+def _categories_with_counts():
+    return models.DocumentCategory.objects.annotate(
+        documents_count=Count('document', filter=Q(document__archived=False)),
+        archived_count=Count('document', filter=Q(document__archived=True)),
+    ).order_by('order', 'name')
+
+
+class DocumentCategoryListAPIView(generics.ListCreateAPIView):
     permission_classes = [DocumentPermission]
     serializer_class = DocumentCategorySerializer
     pagination_class = None
 
     def get_queryset(self):
-        return models.DocumentCategory.objects.annotate(
-            documents_count=Count('document', filter=Q(document__archived=False))
-        ).order_by('order', 'name')
+        return _categories_with_counts()
+
+    def perform_create(self, serializer):
+        # New categories go to the end of the list unless an order was given.
+        if 'order' not in serializer.validated_data:
+            last = models.DocumentCategory.objects.order_by('-order').values_list('order', flat=True).first()
+            serializer.save(order=(last or 0) + 10)
+        else:
+            serializer.save()
+
+
+class DocumentCategoryDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [DocumentPermission]
+    serializer_class = DocumentCategorySerializer
+
+    def get_queryset(self):
+        return _categories_with_counts()
+
+    def destroy(self, request, *args, **kwargs):
+        category = self.get_object()
+        if models.Document.objects.filter(category=category).exists():
+            return Response(
+                {'detail': _("The category still contains documents. Move them elsewhere or hide the category.")},
+                status=status.HTTP_409_CONFLICT,
+            )
+        category.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DocumentCategoryReorderAPIView(APIView):
+    """Saves the order of categories as given by a list of their ids."""
+
+    permission_classes = [DocumentPermission]
+
+    def post(self, request):
+        ids = request.data.get('ids')
+        if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+            return Response({'ids': [_("Expected a list of category ids.")]}, status=status.HTTP_400_BAD_REQUEST)
+        categories = {c.pk: c for c in models.DocumentCategory.objects.filter(pk__in=ids)}
+        if len(categories) != len(set(ids)) or len(ids) != len(set(ids)):
+            return Response({'ids': [_("Unknown or duplicate category id.")]}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            for position, pk in enumerate(ids, start=1):
+                category = categories[pk]
+                if category.order != position * 10:
+                    category.order = position * 10
+                    category.save(update_fields=['order'])
+        serializer = DocumentCategorySerializer(_categories_with_counts(), many=True)
+        return Response(serializer.data)
 
 
 class CounterpartyListCreateAPIView(generics.ListCreateAPIView):

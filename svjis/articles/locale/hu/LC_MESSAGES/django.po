@@ -2276,6 +2276,30 @@ msgstr "Összes dokumentum"
 msgid "Archive"
 msgstr "Archívum"
 
+msgid "Hidden"
+msgstr "Rejtett"
+
+msgid "A category with this name already exists."
+msgstr "Ilyen nevű kategória már létezik."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "A kategória még dokumentumokat tartalmaz. Helyezze át őket, vagy rejtse el a kategóriát."
+
+msgid "Expected a list of category ids."
+msgstr "Kategóriaazonosítók listája szükséges."
+
+msgid "Unknown or duplicate category id."
+msgstr "Ismeretlen vagy ismétlődő kategóriaazonosító."
+
+msgid "This category is hidden."
+msgstr "Ez a kategória rejtett."
+
+msgid "Manage categories"
+msgstr "Kategóriák kezelése"
+
+msgid "This field may not be blank."
+msgstr "Ez a mező nem lehet üres."
+
 #~ msgid "Vote"
 #~ msgstr "Szavazás"
 

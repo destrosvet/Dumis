@@ -10,7 +10,7 @@ from . import models, utils
 from .permissions import svjis_edit_documents, svjis_view_documents
 
 
-def get_side_menu():
+def get_side_menu(can_edit=False):
     base = reverse(documents_view)
     active_count = models.Document.objects.filter(archived=False).count()
     side_menu = [{'description': _("All documents") + f' ({active_count})', 'link': f'{base}#/'}]
@@ -18,8 +18,12 @@ def get_side_menu():
         documents_count=Count('document', filter=Q(document__archived=False))
     ).order_by('order', 'name')
     for c in categories:
+        if c.hidden and c.documents_count == 0:
+            continue
         side_menu.append({'description': f'{c.name} ({c.documents_count})', 'link': f'{base}#/?category={c.pk}'})
     side_menu.append({'description': _("Archive"), 'link': f'{base}#/?archived=1'})
+    if can_edit:
+        side_menu.append({'description': _("Manage categories"), 'link': f'{base}#/categories'})
     return side_menu
 
 
@@ -31,7 +35,8 @@ def get_side_menu():
 def documents_view(request):
     ctx = utils.get_context()
     ctx['aside_menu_name'] = _("Documents")
-    ctx['aside_menu_items'] = get_side_menu()
+    can_edit = request.user.has_perm(svjis_edit_documents)
+    ctx['aside_menu_items'] = get_side_menu(can_edit)
     ctx['tray_menu_items'] = utils.get_tray_menu('documents', request.user)
-    ctx['can_edit'] = request.user.has_perm(svjis_edit_documents)
+    ctx['can_edit'] = can_edit
     return render(request, "documents.html", ctx)
