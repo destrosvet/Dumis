@@ -35,6 +35,16 @@ urlpatterns = [
         name='api_document_file_download',
     ),
     path('document-categories/', documents.DocumentCategoryListAPIView.as_view(), name='api_document_category_list'),
+    path(
+        'document-categories/reorder/',
+        documents.DocumentCategoryReorderAPIView.as_view(),
+        name='api_document_category_reorder',
+    ),
+    path(
+        'document-categories/<int:pk>/',
+        documents.DocumentCategoryDetailAPIView.as_view(),
+        name='api_document_category_detail',
+    ),
     path('counterparties/', documents.CounterpartyListCreateAPIView.as_view(), name='api_counterparty_list'),
     path('counterparties/<int:pk>/', documents.CounterpartyDetailAPIView.as_view(), name='api_counterparty_detail'),
     path('document-tags/', documents.DocumentTagListAPIView.as_view(), name='api_document_tag_list'),

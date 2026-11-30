@@ -2280,6 +2280,30 @@ msgstr "Alle documenten"
 msgid "Archive"
 msgstr "Archief"
 
+msgid "Hidden"
+msgstr "Verborgen"
+
+msgid "A category with this name already exists."
+msgstr "Er bestaat al een categorie met deze naam."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "De categorie bevat nog documenten. Verplaats ze of verberg de categorie."
+
+msgid "Expected a list of category ids."
+msgstr "Een lijst met categorie-ID's verwacht."
+
+msgid "Unknown or duplicate category id."
+msgstr "Onbekende of dubbele categorie-ID."
+
+msgid "This category is hidden."
+msgstr "Deze categorie is verborgen."
+
+msgid "Manage categories"
+msgstr "Categorieën beheren"
+
+msgid "This field may not be blank."
+msgstr "Dit veld mag niet leeg zijn."
+
 #~ msgid "Vote"
 #~ msgstr "Stemmen"
 

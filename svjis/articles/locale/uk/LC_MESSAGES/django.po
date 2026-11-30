@@ -2287,6 +2287,30 @@ msgstr "Усі документи"
 msgid "Archive"
 msgstr "Архів"
 
+msgid "Hidden"
+msgstr "Прихована"
+
+msgid "A category with this name already exists."
+msgstr "Категорія з такою назвою вже існує."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "Категорія все ще містить документи. Перемістіть їх або приховайте категорію."
+
+msgid "Expected a list of category ids."
+msgstr "Очікується список ідентифікаторів категорій."
+
+msgid "Unknown or duplicate category id."
+msgstr "Невідомий або повторюваний ідентифікатор категорії."
+
+msgid "This category is hidden."
+msgstr "Ця категорія прихована."
+
+msgid "Manage categories"
+msgstr "Керування категоріями"
+
+msgid "This field may not be blank."
+msgstr "Це поле не може бути порожнім."
+
 #~ msgid "Vote"
 #~ msgstr "Голосувати"
 

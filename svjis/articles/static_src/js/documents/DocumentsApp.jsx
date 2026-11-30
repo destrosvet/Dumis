@@ -4,6 +4,7 @@ import { useHashRoute } from './router.js'
 import DocumentList from './components/DocumentList.jsx'
 import DocumentDetail from './components/DocumentDetail.jsx'
 import DocumentForm from './components/DocumentForm.jsx'
+import CategoryManager from './components/CategoryManager.jsx'
 
 export default function DocumentsApp({ canEdit }) {
   const route = useHashRoute()
@@ -24,6 +25,9 @@ export default function DocumentsApp({ canEdit }) {
 
   const detailMatch = route.path.match(/^\/doc\/(\d+)(\/edit)?$/)
 
+  if (route.path === '/categories' && canEdit) {
+    return <CategoryManager onLookupsChanged={loadLookups} />
+  }
   if (route.path === '/new' && canEdit) {
     return <DocumentForm lookups={lookups} onLookupsChanged={loadLookups} initialCategory={route.params.get('category')} />
   }

@@ -2264,6 +2264,30 @@ msgstr "All documents"
 msgid "Archive"
 msgstr "Archive"
 
+msgid "Hidden"
+msgstr "Hidden"
+
+msgid "A category with this name already exists."
+msgstr "A category with this name already exists."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "The category still contains documents. Move them elsewhere or hide the category."
+
+msgid "Expected a list of category ids."
+msgstr "Expected a list of category ids."
+
+msgid "Unknown or duplicate category id."
+msgstr "Unknown or duplicate category id."
+
+msgid "This category is hidden."
+msgstr "This category is hidden."
+
+msgid "Manage categories"
+msgstr "Manage categories"
+
+msgid "This field may not be blank."
+msgstr "This field may not be blank."
+
 #~ msgid "Vote"
 #~ msgstr "Vote"
 

@@ -2276,6 +2276,30 @@ msgstr "Všetky dokumenty"
 msgid "Archive"
 msgstr "Archív"
 
+msgid "Hidden"
+msgstr "Skrytá"
+
+msgid "A category with this name already exists."
+msgstr "Kategória s týmto názvom už existuje."
+
+msgid "The category still contains documents. Move them elsewhere or hide the category."
+msgstr "Kategória stále obsahuje dokumenty. Presuňte ich inam alebo kategóriu skryte."
+
+msgid "Expected a list of category ids."
+msgstr "Očakáva sa zoznam ID kategórií."
+
+msgid "Unknown or duplicate category id."
+msgstr "Neznáme alebo duplicitné ID kategórie."
+
+msgid "This category is hidden."
+msgstr "Táto kategória je skrytá."
+
+msgid "Manage categories"
+msgstr "Správa kategórií"
+
+msgid "This field may not be blank."
+msgstr "Toto pole nesmie byť prázdne."
+
 #~ msgid "Vote"
 #~ msgstr "Hlasovať"
 
