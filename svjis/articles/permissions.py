@@ -55,3 +55,8 @@ svjis_edit_admin_preferences = "articles.svjis_edit_admin_preferences"  # Can ed
 svjis_edit_admin_custom_fields = "articles.svjis_edit_admin_custom_fields"  # Can edit Custom fields
 svjis_edit_admin_project_statuses = "articles.svjis_edit_admin_project_statuses"  # Can edit Project statuses
 svjis_edit_admin_tags = "articles.svjis_edit_admin_tags"  # Can edit Tags
+
+# Calendar
+
+svjis_view_calendar = "articles.svjis_view_calendar"  # Can view Calendar (events for owners)
+svjis_edit_calendar = "articles.svjis_edit_calendar"  # Can edit Calendar (and see board-only events)

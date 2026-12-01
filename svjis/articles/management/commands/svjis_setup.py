@@ -54,11 +54,16 @@ def create_groups():
                 # Documents
                 'svjis_view_documents',
                 'svjis_edit_documents',
+                # Calendar
+                'svjis_view_calendar',
+                'svjis_edit_calendar',
             ],
         },
         {
             'name': 'Vlastník',
             'perms': [
+                # Calendar
+                'svjis_view_calendar',
                 # Articles
                 'svjis_add_article_comment',
                 'svjis_answer_survey',
@@ -82,6 +87,8 @@ def create_groups():
         {
             'name': 'Nájemník',
             'perms': [
+                # Calendar
+                'svjis_view_calendar',
                 # Articles
                 'svjis_add_article_comment',
                 # Contact
@@ -118,6 +125,9 @@ def create_groups():
                 # Documents
                 'svjis_view_documents',
                 'svjis_edit_documents',
+                # Calendar
+                'svjis_view_calendar',
+                'svjis_edit_calendar',
             ],
         },
         {

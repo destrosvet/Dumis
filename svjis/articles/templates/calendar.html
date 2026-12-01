@@ -1,0 +1,11 @@
+{% extends "base-with-aside-menu.html" %}
+
+{% load vite %}
+
+{% block cnt %}
+
+<div id="calendar-root" style="display: contents;" data-can-edit="{{ can_edit|yesno:'1,0' }}"></div>
+{% vite_css 'js/calendar/index.jsx' %}
+<script type="module" src="{% vite_asset 'js/calendar/index.jsx' %}"></script>
+
+{% endblock cnt %}

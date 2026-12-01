@@ -54,6 +54,14 @@ Dumis is a CMS for Homeowners' Associations. It gives an SVJ a single place to p
 - Configurable e-mail templates for system notifications, with a background sending queue
 - A small admin REST API for creating units, owners and unit/owner assignments
 
+### :calendar: Calendar
+- One place for revisions and inspections, meetings, assemblies, outages and other dated events of the building
+- Events repeat on a fixed schedule (board meeting every month) or **after they were last done** (a revision every 5 years counted from when it actually happened)
+- "Mark as done" records the date and result and files the uploaded protocol in Documents, linked to that occurrence; the next date is computed automatically
+- Each event is visible to the public, to owners, or to the board only
+- Contract notice deadlines from Documents and project deadlines appear automatically, without being copied
+- `python manage.py svjis_calendar_import_document_reviews` converts documents with periodic review tracking into recurring calendar events
+
 ### :file_folder: Documents
 - A register of the board's documents: contracts and supplies, revisions and inspections, finance, assembly minutes, legal and technical documents (categories are seeded and configurable)
 - Each document has a counterparty, reference number, validity, notice period, review dates, tags, a responsible person and any number of files

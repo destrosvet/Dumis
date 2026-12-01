@@ -2347,6 +2347,153 @@ msgstr "Správa kategorií"
 msgid "This field may not be blank."
 msgstr "Toto pole nesmí být prázdné."
 
+msgid "Calendar"
+msgstr "Kalendář"
+
+msgid "Upcoming"
+msgstr "Nadcházející"
+
+msgid "Month"
+msgstr "Měsíc"
+
+msgid "All series"
+msgstr "Všechny série"
+
+msgid "Public"
+msgstr "Veřejná"
+
+msgid "Board only"
+msgstr "Jen výbor"
+
+msgid "Default visibility"
+msgstr "Výchozí viditelnost"
+
+msgid "Track completion"
+msgstr "Hlídat provedení"
+
+msgid "Document category for protocols"
+msgstr "Kategorie dokumentů pro protokoly"
+
+msgid "Does not repeat"
+msgstr "Neopakuje se"
+
+msgid "Repeats on a fixed schedule"
+msgstr "Opakuje se podle pevného rozvrhu"
+
+msgid "Repeats after it was last done"
+msgstr "Opakuje se od posledního provedení"
+
+msgid "Days"
+msgstr "Dny"
+
+msgid "Weeks"
+msgstr "Týdny"
+
+msgid "Months"
+msgstr "Měsíce"
+
+msgid "Years"
+msgstr "Roky"
+
+msgid "Location"
+msgstr "Místo"
+
+msgid "Subject of inspection"
+msgstr "Předmět revize"
+
+msgid "Start time"
+msgstr "Čas od"
+
+msgid "End date"
+msgstr "Datum konce"
+
+msgid "End time"
+msgstr "Čas do"
+
+msgid "Recurrence"
+msgstr "Opakování"
+
+msgid "Repeat every (unit)"
+msgstr "Jednotka opakování"
+
+msgid "Repeat every"
+msgstr "Opakovat každých"
+
+msgid "Repeat until"
+msgstr "Opakovat do"
+
+msgid "Visible to"
+msgstr "Viditelnost"
+
+msgid "Supplier"
+msgstr "Dodavatel"
+
+msgid "Can view Calendar"
+msgstr "Může zobrazit kalendář"
+
+msgid "Can edit Calendar"
+msgstr "Může upravovat kalendář"
+
+msgid "Planned date"
+msgstr "Plánované datum"
+
+msgid "Done on"
+msgstr "Provedeno dne"
+
+msgid "No defects"
+msgstr "Bez závad"
+
+msgid "Defects found"
+msgstr "Zjištěny závady"
+
+msgid "Cancelled"
+msgstr "Zrušeno"
+
+msgid "Moved to"
+msgstr "Přesunuto na"
+
+msgid "Protocol"
+msgstr "Protokol"
+
+msgid "Contract"
+msgstr "Smlouva"
+
+msgid "Invitation"
+msgstr "Pozvánka"
+
+msgid "Minutes"
+msgstr "Zápis"
+
+msgid "Other"
+msgstr "Jiné"
+
+msgid "The end must not be earlier than the start."
+msgstr "Konec nesmí být dříve než začátek."
+
+msgid "The range is too long."
+msgstr "Rozsah je příliš dlouhý."
+
+msgid "Enter a valid date."
+msgstr "Zadejte platné datum."
+
+msgid "Ensure this value is greater than or equal to 1."
+msgstr "Hodnota musí být alespoň 1."
+
+msgid "You do not have permission to add documents."
+msgstr "Nemáte oprávnění přidávat dokumenty."
+
+msgid "There is no document category to file the protocol in."
+msgstr "Není žádná kategorie dokumentů, do které by šlo protokol uložit."
+
+msgid "The occurrence belongs to another event."
+msgstr "Termín patří k jiné události."
+
+msgid "The document is already attached."
+msgstr "Dokument je už připojený."
+
+msgid "The category still contains events. Move them elsewhere or hide the category."
+msgstr "Kategorie ještě obsahuje události. Přesuňte je jinam, nebo kategorii skryjte."
+
 #~ msgid "Vote"
 #~ msgstr "Hlasovat"
 

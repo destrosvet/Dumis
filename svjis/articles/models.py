@@ -1110,6 +1110,201 @@ class DocumentFile(models.Model):
         ordering = ['uploaded_date', 'id']
 
 
+# Calendar
+#####################
+
+CALENDAR_ATTENTION_DAYS = getattr(settings, 'SVJIS_CALENDAR_ATTENTION_DAYS', 30)
+
+
+class CalendarVisibility:
+    PUBLIC = 'public'
+    OWNERS = 'owners'
+    BOARD = 'board'
+    CHOICES = (
+        (PUBLIC, _("Public")),
+        (OWNERS, _("Owners")),
+        (BOARD, _("Board only")),
+    )
+
+
+class CalendarCategory(models.Model):
+    name = models.CharField(_("Name"), max_length=50, unique=True)
+    order = models.SmallIntegerField(_("Order"), default=0)
+    color = models.CharField(_("Color"), max_length=10, choices=BADGE_COLOR_CHOICES, default='slate')
+    default_visibility = models.CharField(
+        _("Default visibility"), max_length=10, choices=CalendarVisibility.CHOICES, default=CalendarVisibility.BOARD
+    )
+    # Whether events of this category are, by default, something that has to be done and ticked off
+    # (a revision) rather than something that simply happens on a date (a meeting).
+    default_track_completion = models.BooleanField(_("Track completion"), default=False)
+    # Where protocols uploaded when an event is marked as done are filed in the Documents register.
+    document_category = models.ForeignKey(
+        DocumentCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name=_("Document category for protocols"),
+    )
+    hidden = models.BooleanField(_("Hidden"), default=False)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['order', 'name']
+
+
+class CalendarEvent(models.Model):
+    RECURRENCE_NONE = 'none'
+    RECURRENCE_FIXED = 'fixed'
+    RECURRENCE_AFTER_DONE = 'after_done'
+    RECURRENCE_CHOICES = (
+        (RECURRENCE_NONE, _("Does not repeat")),
+        (RECURRENCE_FIXED, _("Repeats on a fixed schedule")),
+        (RECURRENCE_AFTER_DONE, _("Repeats after it was last done")),
+    )
+
+    FREQ_DAILY = 'daily'
+    FREQ_WEEKLY = 'weekly'
+    FREQ_MONTHLY = 'monthly'
+    FREQ_YEARLY = 'yearly'
+    FREQ_CHOICES = (
+        (FREQ_DAILY, _("Days")),
+        (FREQ_WEEKLY, _("Weeks")),
+        (FREQ_MONTHLY, _("Months")),
+        (FREQ_YEARLY, _("Years")),
+    )
+
+    title = models.CharField(_("Title"), max_length=200)
+    category = models.ForeignKey(CalendarCategory, on_delete=models.PROTECT, verbose_name=_("Category"))
+    description = models.TextField(_("Description"), blank=True)
+    location = models.CharField(_("Location"), max_length=200, blank=True)
+    subject = models.CharField(_("Subject of inspection"), max_length=200, blank=True)
+    entrance = models.ForeignKey(
+        BuildingEntrance, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("Entrance")
+    )
+    # Dates are stored as plain local dates/times (Europe/Prague): a revision falls on a day, not an instant.
+    start_date = models.DateField(_("Date"))
+    start_time = models.TimeField(_("Start time"), null=True, blank=True)
+    end_date = models.DateField(_("End date"), null=True, blank=True)
+    end_time = models.TimeField(_("End time"), null=True, blank=True)
+    recurrence = models.CharField(_("Recurrence"), max_length=10, choices=RECURRENCE_CHOICES, default=RECURRENCE_NONE)
+    recurrence_freq = models.CharField(
+        _("Repeat every (unit)"), max_length=10, choices=FREQ_CHOICES, default=FREQ_YEARLY
+    )
+    recurrence_interval = models.PositiveSmallIntegerField(_("Repeat every"), default=1)
+    recurrence_until = models.DateField(_("Repeat until"), null=True, blank=True)
+    track_completion = models.BooleanField(_("Track completion"), default=False)
+    visibility = models.CharField(
+        _("Visible to"), max_length=10, choices=CalendarVisibility.CHOICES, default=CalendarVisibility.BOARD
+    )
+    responsible_user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='responsible_calendar_event_set',
+        verbose_name=_("Responsible person"),
+    )
+    counterparty = models.ForeignKey(
+        Counterparty, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("Supplier")
+    )
+    archived = models.BooleanField(_("Archived"), default=False)
+    created_by_user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name='created_calendar_event_set'
+    )
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"CalendarEvent: {self.title}"
+
+    class Meta:
+        ordering = ['start_date', 'start_time', 'title']
+        permissions = (
+            ("svjis_view_calendar", _("Can view Calendar")),
+            ("svjis_edit_calendar", _("Can edit Calendar")),
+        )
+
+    @property
+    def tracks_completion(self) -> bool:
+        return self.track_completion or self.recurrence == self.RECURRENCE_AFTER_DONE
+
+    def step(self, d: date, count: int = 1) -> date:
+        """The date `count` recurrence intervals after `d`."""
+        n = self.recurrence_interval * count
+        if self.recurrence_freq == self.FREQ_DAILY:
+            return d + timedelta(days=n)
+        if self.recurrence_freq == self.FREQ_WEEKLY:
+            return d + timedelta(weeks=n)
+        if self.recurrence_freq == self.FREQ_MONTHLY:
+            return add_months(d, n)
+        return add_months(d, 12 * n)
+
+
+class CalendarOccurrence(models.Model):
+    """What happened to one occurrence of an event: done, cancelled or moved. Untouched occurrences have no row."""
+
+    RESULT_OK = 'ok'
+    RESULT_DEFECTS = 'defects'
+    RESULT_CHOICES = (
+        (RESULT_OK, _("No defects")),
+        (RESULT_DEFECTS, _("Defects found")),
+    )
+
+    event = models.ForeignKey(CalendarEvent, on_delete=models.CASCADE, related_name='occurrences')
+    planned_date = models.DateField(_("Planned date"))
+    done_date = models.DateField(_("Done on"), null=True, blank=True)
+    done_by_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    result = models.CharField(_("Result"), max_length=10, choices=RESULT_CHOICES, blank=True)
+    note = models.TextField(_("Note"), blank=True)
+    cancelled = models.BooleanField(_("Cancelled"), default=False)
+    moved_to = models.DateField(_("Moved to"), null=True, blank=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"CalendarOccurrence: {self.event.title} {self.planned_date}"
+
+    class Meta:
+        ordering = ['-planned_date']
+        constraints = [
+            models.UniqueConstraint(fields=['event', 'planned_date'], name='calendar_occurrence_unique_date'),
+        ]
+
+
+class CalendarEventDocument(models.Model):
+    ROLE_PROTOCOL = 'protocol'
+    ROLE_CONTRACT = 'contract'
+    ROLE_INVITATION = 'invitation'
+    ROLE_MINUTES = 'minutes'
+    ROLE_OTHER = 'other'
+    ROLE_CHOICES = (
+        (ROLE_PROTOCOL, _("Protocol")),
+        (ROLE_CONTRACT, _("Contract")),
+        (ROLE_INVITATION, _("Invitation")),
+        (ROLE_MINUTES, _("Minutes")),
+        (ROLE_OTHER, _("Other")),
+    )
+
+    event = models.ForeignKey(CalendarEvent, on_delete=models.CASCADE, related_name='document_links')
+    occurrence = models.ForeignKey(
+        CalendarOccurrence, on_delete=models.CASCADE, null=True, blank=True, related_name='document_links'
+    )
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='calendar_links')
+    role = models.CharField(_("Role"), max_length=10, choices=ROLE_CHOICES, default=ROLE_OTHER)
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"CalendarEventDocument: {self.event_id} - {self.document_id}"
+
+    class Meta:
+        ordering = ['created_date', 'id']
+        constraints = [
+            models.UniqueConstraint(fields=['event', 'occurrence', 'document'], name='calendar_event_document_unique'),
+        ]
+
+
 # Tags
 #####################
 
