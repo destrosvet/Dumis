@@ -7,6 +7,7 @@ from . import (
     views_adverts,
     views_projects,
     views_documents,
+    views_calendar,
     views_admin,
 )
 from django.urls import path, include
@@ -316,6 +317,7 @@ urlpatterns = [
     path('admin_tag_save/', views_admin.admin_tag_save_view, name='admin_tag_save'),
     path('admin_tag_delete/<int:pk>/', views_admin.admin_tag_delete_view, name='admin_tag_delete'),
     path('documents/', views_documents.documents_view, name='documents'),
+    path('calendar/', views_calendar.calendar_view, name='calendar'),
     path('admin_messages/', views_admin.admin_messages_view, name='admin_messages'),
     path('admin_about/', views_admin.admin_about_view, name='admin_about'),
     path('login_page/', views.login_page_view, name='login_page'),

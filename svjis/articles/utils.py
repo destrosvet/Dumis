@@ -11,6 +11,7 @@ from . import (
     views_adverts,
     views_projects,
     views_documents,
+    views_calendar,
     views_admin,
     models,
 )
@@ -30,6 +31,7 @@ from .permissions import (
     svjis_view_adverts_menu,
     svjis_view_project_menu,
     svjis_view_documents,
+    svjis_view_calendar,
 )
 from svjis import __version__ as svjis_version
 
@@ -98,6 +100,12 @@ def get_tray_menu(active_item: str, user) -> list:
             'description': _("Documents"),
             'link': reverse(views_documents.documents_view),
             'active': True if active_item == 'documents' else False,
+        },
+        {
+            'perms': svjis_view_calendar,
+            'description': _("Calendar"),
+            'link': reverse(views_calendar.calendar_view),
+            'active': True if active_item == 'calendar' else False,
         },
         {
             'perms': svjis_view_admin_menu,

@@ -27,6 +27,7 @@
 .doc-input--lg { font-size: 1.05rem; padding: 0.7rem 0.85rem; font-weight: 500; }
 .doc-input--sm { padding: 0.35rem 0.6rem; font-size: 0.8125rem; margin-top: 0.35rem; }
 textarea.doc-input { resize: vertical; }
+select.doc-input { appearance: none; -webkit-appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 12px; }
 .doc-input-group { display: flex; align-items: stretch; }
 .doc-input-group .doc-input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .doc-input-group span { display: flex; align-items: center; padding: 0 0.75rem; font-size: 0.8125rem; color: var(--slate-500); background: var(--slate-50); border: 1px solid var(--slate-300); border-left: 0; border-radius: 0 8px 8px 0; }
@@ -101,7 +102,10 @@ textarea.doc-input { resize: vertical; }
 .doc-detail-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
 .doc-detail-header .page-title { margin: 0.35rem 0 0.2rem; }
 .doc-detail-header__badges { display: flex; gap: 0.35rem; }
-.doc-detail-header__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.doc-detail-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* Buttons and links share one box: same line height and a border on every variant, so a row of them lines up. */
+.doc-detail-header__actions > :is(a, button), .cal-row__actions > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1.6; border-width: 1px; border-style: solid; }
+.doc-detail-header__actions > :is(.btn--primary, .btn--ghost), .cal-row__actions > :is(.btn--primary, .btn--ghost) { border-color: transparent; }
 .doc-deadline { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.85rem 1rem; margin-bottom: 1.25rem; border-radius: var(--doc-radius); font-size: 0.925rem; border: 1px solid; }
 .doc-deadline svg { flex: none; margin-top: 1px; }
 .doc-deadline.tone-green { background: var(--green-50); border-color: var(--green-200); color: var(--green-700); }

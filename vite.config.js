@@ -17,6 +17,7 @@ export default defineConfig({
         css: resolve(__dirname, 'svjis/articles/static_src/css/app.css'),
         homepage: resolve(__dirname, 'svjis/articles/static_src/js/homepage/index.jsx'),
         documents: resolve(__dirname, 'svjis/articles/static_src/js/documents/index.jsx'),
+        calendar: resolve(__dirname, 'svjis/articles/static_src/js/calendar/index.jsx'),
       },
     },
   },

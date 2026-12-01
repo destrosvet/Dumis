@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import documents, views
+from . import calendar, documents, views
 
 urlpatterns = [
     path('articles/', views.ArticleListAPIView.as_view(), name='api_article_list'),
@@ -49,4 +49,39 @@ urlpatterns = [
     path('counterparties/<int:pk>/', documents.CounterpartyDetailAPIView.as_view(), name='api_counterparty_detail'),
     path('document-tags/', documents.DocumentTagListAPIView.as_view(), name='api_document_tag_list'),
     path('document-users/', documents.DocumentUserListAPIView.as_view(), name='api_document_user_list'),
+    path('calendar/agenda/', calendar.CalendarAgendaAPIView.as_view(), name='api_calendar_agenda'),
+    path('calendar/lookups/', calendar.CalendarLookupsAPIView.as_view(), name='api_calendar_lookups'),
+    path('calendar/events/', calendar.CalendarEventListCreateAPIView.as_view(), name='api_calendar_event_list'),
+    path('calendar/events/<int:pk>/', calendar.CalendarEventDetailAPIView.as_view(), name='api_calendar_event_detail'),
+    path(
+        'calendar/events/<int:pk>/complete/',
+        calendar.CalendarEventCompleteAPIView.as_view(),
+        name='api_calendar_event_complete',
+    ),
+    path(
+        'calendar/events/<int:pk>/occurrence/',
+        calendar.CalendarEventOccurrenceAPIView.as_view(),
+        name='api_calendar_event_occurrence',
+    ),
+    path(
+        'calendar/events/<int:pk>/documents/',
+        calendar.CalendarEventDocumentListAPIView.as_view(),
+        name='api_calendar_event_documents',
+    ),
+    path(
+        'calendar/events/<int:pk>/documents/<int:link_id>/',
+        calendar.CalendarEventDocumentDetailAPIView.as_view(),
+        name='api_calendar_event_document_detail',
+    ),
+    path('calendar/categories/', calendar.CalendarCategoryListAPIView.as_view(), name='api_calendar_category_list'),
+    path(
+        'calendar/categories/reorder/',
+        calendar.CalendarCategoryReorderAPIView.as_view(),
+        name='api_calendar_category_reorder',
+    ),
+    path(
+        'calendar/categories/<int:pk>/',
+        calendar.CalendarCategoryDetailAPIView.as_view(),
+        name='api_calendar_category_detail',
+    ),
 ]
