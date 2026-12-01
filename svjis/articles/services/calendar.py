@@ -5,6 +5,7 @@ happened to (done, cancelled, moved). Document deadlines and project deadlines a
 read straight from their own models, so the calendar never holds a second copy of them.
 """
 
+import datetime as dt
 from dataclasses import dataclass, field
 from datetime import date, time
 
@@ -62,21 +63,21 @@ class Item:
     key: str
     source: str
     title: str
-    date: date
-    planned_date: date
+    date: dt.date
+    planned_date: dt.date
     status: str
     category: dict
     visibility: str
     url: str
     event_id: int | None = None
-    start_time: time | None = None
-    end_date: date | None = None
-    end_time: time | None = None
+    start_time: dt.time | None = None
+    end_date: dt.date | None = None
+    end_time: dt.time | None = None
     location: str = ''
     subject: str = ''
     recurring: bool = False
     tracks_completion: bool = False
-    done_date: date | None = None
+    done_date: dt.date | None = None
     occurrence_id: int | None = None
     responsible: dict | None = None
     extra: dict = field(default_factory=dict)
