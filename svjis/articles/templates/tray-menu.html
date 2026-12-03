@@ -8,6 +8,10 @@
             <a href="{{ obj.link }}" class="tray-nav__item{% if obj.active %} tray-nav__item--active{% endif %}">{{ obj.description }}</a>
             {% endfor %}
             {% endif %}
+            <details class="tray-more" hidden>
+                <summary class="tray-nav__item tray-more__trigger">{% translate 'More' %}</summary>
+                <div class="tray-more__panel"></div>
+            </details>
         </nav>
 
         {% if search_endpoint %}

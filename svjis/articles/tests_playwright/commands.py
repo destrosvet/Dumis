@@ -83,7 +83,11 @@ def click_and_wait_for_link(page, link):
 
 def menu(page, tray_menu_item, side_menu_item, is_exact):
     show_menu(page)
-    click_and_wait_for_link(page, page.locator('nav.tray-nav').get_by_text(tray_menu_item, exact=is_exact).first)
+    link = page.locator('nav.tray-nav').get_by_text(tray_menu_item, exact=is_exact).first
+    # Items that don't fit on the top bar are moved into the "More" dropdown.
+    if not link.is_visible() and page.locator('details.tray-more:not([open]) summary').is_visible():
+        page.click('details.tray-more summary')
+    click_and_wait_for_link(page, link)
     click_and_wait_for_link(page, page.locator('ul.side-menu__nav').get_by_text(side_menu_item, exact=is_exact).first)
 
 

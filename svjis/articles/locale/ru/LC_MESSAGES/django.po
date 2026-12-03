@@ -1339,6 +1339,10 @@ msgstr "Поиск…"
 msgid "Search"
 msgstr "Поиск"
 
+#: .\articles\templates\tray-menu.html:21
+msgid "More"
+msgstr "Ещё"
+
 #: .\articles\templates\includes\admin_list_table.html:36
 msgid "More actions"
 msgstr "Дополнительные действия"
