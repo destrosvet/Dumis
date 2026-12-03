@@ -50,6 +50,56 @@
             }
         });
 
+        // Priority+ top menu: keep the items on one row and move the ones that don't fit
+        // (e.g. "Administration" for admins on a narrower screen) into the "More" dropdown.
+        (function () {
+            var nav = document.querySelector(".tray-nav");
+            var more = nav && nav.querySelector(".tray-more");
+            if (!more) return;
+            var panel = more.querySelector(".tray-more__panel");
+            var trigger = more.querySelector(".tray-more__trigger");
+            var items = Array.prototype.slice.call(nav.querySelectorAll(":scope > .tray-nav__item"));
+            var mobile = window.matchMedia("(max-width: 768px)");
+            nav.classList.add("tray-nav--priority");
+
+            function overflowing() {
+                return nav.scrollWidth > nav.clientWidth + 1;
+            }
+
+            function layout() {
+                items.forEach(function (item) { nav.insertBefore(item, more); });
+                more.hidden = true;
+                more.open = false;
+                trigger.classList.remove("tray-nav__item--active");
+                if (mobile.matches || !overflowing()) return;
+                more.hidden = false;
+                for (var i = items.length - 1; i > 0 && overflowing(); i--) {
+                    panel.insertBefore(items[i], panel.firstChild);
+                }
+                if (panel.querySelector(".tray-nav__item--active")) {
+                    trigger.classList.add("tray-nav__item--active");
+                }
+            }
+
+            layout();
+            if (window.ResizeObserver) {
+                var lastWidth = nav.clientWidth;
+                new ResizeObserver(function () {
+                    if (nav.clientWidth !== lastWidth) {
+                        lastWidth = nav.clientWidth;
+                        layout();
+                    }
+                }).observe(nav);
+            } else {
+                window.addEventListener("resize", layout);
+            }
+            mobile.addEventListener?.("change", layout);
+            document.fonts?.ready.then(layout);
+            document.addEventListener("click", function (e) {
+                if (more.open && !more.contains(e.target)) more.open = false;
+            });
+        })();
+
         var lightbox = document.getElementById("lightbox");
         var lightboxImg = document.getElementById("lightbox-img");
         document.querySelectorAll(".js-lightbox").forEach(function (el) {

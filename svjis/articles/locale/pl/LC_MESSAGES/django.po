@@ -1337,6 +1337,10 @@ msgstr "Szukaj…"
 msgid "Search"
 msgstr "Szukaj"
 
+#: .\articles\templates\tray-menu.html:21
+msgid "More"
+msgstr "Więcej"
+
 #: .\articles\templates\includes\admin_list_table.html:36
 msgid "More actions"
 msgstr "Więcej akcji"
